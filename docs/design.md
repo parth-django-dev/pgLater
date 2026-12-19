@@ -22,3 +22,16 @@ sessions see the job only after commit. Explicit times require a UTC offset.
 Partial indexes cover only queued and running jobs respectively. The migration
 is for a fresh database. The prototype's pglater_jobs table is independent and
 existing rows are not migrated.
+
+## Claiming due jobs
+
+The inner SELECT locks one eligible row. SKIP LOCKED lets another transaction
+take the next available row, sacrificing strict ordering. The outer UPDATE
+records ownership and increments attempts in the same statement. Commit before
+running a handler. Use a fresh short transaction because now() is fixed at
+transaction start. A lease alone does not recover a job without a reaper.
+
+Run scripts/explain_claim.py with the project interpreter after loading the
+local test password as shown in the README. It inserts one due job and 999
+future jobs in a unique queue and rolls back the entire EXPLAIN ANALYZE run.
+PostgreSQL sequence values still advance.
