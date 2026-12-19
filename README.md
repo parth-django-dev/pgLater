@@ -43,7 +43,4 @@ with psycopg.connect(host="127.0.0.1", port=55432, user="postgres",
 Pass an aware datetime as run_at to schedule for later. A duplicate key returns
 None. See [design notes](docs/design.md) for transaction and key scope.
 
-The proposed pytest is in [review/day1.patch](review/day1.patch). After review,
-apply it with `git apply review/day1.patch` and run
-`.\.venv\Scripts\python.exe -m pytest tests/test_enqueue.py`.
-Use the local Docker test database only.
+Run `.\.venv\Scripts\python.exe -m pytest` against the local Docker test database.
