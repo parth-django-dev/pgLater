@@ -1,0 +1,250 @@
+{
+  "jobs": 1000,
+  "workers": 3,
+  "lease_seconds": 5,
+  "elapsed_seconds": 71.852,
+  "done": 1000,
+  "dead": 0,
+  "lost": 0,
+  "stuck": 0,
+  "done_without_execution": 0,
+  "executions": 1003,
+  "duplicates": 3,
+  "duplicate_rate": 0.003,
+  "kills": 33,
+  "recovered": 33,
+  "events": [
+    {
+      "at": "2026-12-21T13:13:41.692574+00:00",
+      "pid": 9,
+      "job": 26,
+      "attempt": 1,
+      "recovery_seconds": 5.525714
+    },
+    {
+      "at": "2026-12-21T13:13:44.020532+00:00",
+      "pid": 49,
+      "job": 63,
+      "attempt": 1,
+      "recovery_seconds": 5.461203
+    },
+    {
+      "at": "2026-12-21T13:13:45.951547+00:00",
+      "pid": 8,
+      "job": 94,
+      "attempt": 1,
+      "recovery_seconds": 5.012626
+    },
+    {
+      "at": "2026-12-21T13:13:47.578163+00:00",
+      "pid": 7,
+      "job": 120,
+      "attempt": 1,
+      "recovery_seconds": 5.070951
+    },
+    {
+      "at": "2026-12-21T13:13:49.713594+00:00",
+      "pid": 92,
+      "job": 150,
+      "attempt": 1,
+      "recovery_seconds": 4.848592
+    },
+    {
+      "at": "2026-12-21T13:13:51.341259+00:00",
+      "pid": 161,
+      "job": 174,
+      "attempt": 1,
+      "recovery_seconds": 5.498413
+    },
+    {
+      "at": "2026-12-21T13:13:53.775288+00:00",
+      "pid": 224,
+      "job": 209,
+      "attempt": 1,
+      "recovery_seconds": 5.328072
+    },
+    {
+      "at": "2026-12-21T13:13:55.506792+00:00",
+      "pid": 197,
+      "job": 238,
+      "attempt": 1,
+      "recovery_seconds": 5.178752
+    },
+    {
+      "at": "2026-12-21T13:13:57.332299+00:00",
+      "pid": 267,
+      "job": 264,
+      "attempt": 1,
+      "recovery_seconds": 5.438517
+    },
+    {
+      "at": "2026-12-21T13:13:58.952168+00:00",
+      "pid": 300,
+      "job": 290,
+      "attempt": 1,
+      "recovery_seconds": 4.923342
+    },
+    {
+      "at": "2026-12-21T13:14:00.776921+00:00",
+      "pid": 364,
+      "job": 318,
+      "attempt": 1,
+      "recovery_seconds": 5.006157
+    },
+    {
+      "at": "2026-12-21T13:14:02.802190+00:00",
+      "pid": 126,
+      "job": 345,
+      "attempt": 1,
+      "recovery_seconds": 4.905446
+    },
+    {
+      "at": "2026-12-21T13:14:04.423955+00:00",
+      "pid": 434,
+      "job": 369,
+      "attempt": 1,
+      "recovery_seconds": 5.096134
+    },
+    {
+      "at": "2026-12-21T13:14:06.553231+00:00",
+      "pid": 333,
+      "job": 404,
+      "attempt": 1,
+      "recovery_seconds": 5.304749
+    },
+    {
+      "at": "2026-12-21T13:14:08.174370+00:00",
+      "pid": 464,
+      "job": 427,
+      "attempt": 1,
+      "recovery_seconds": 5.006082
+    },
+    {
+      "at": "2026-12-21T13:14:09.997367+00:00",
+      "pid": 502,
+      "job": 458,
+      "attempt": 1,
+      "recovery_seconds": 4.912993
+    },
+    {
+      "at": "2026-12-21T13:14:12.426146+00:00",
+      "pid": 568,
+      "job": 497,
+      "attempt": 1,
+      "recovery_seconds": 5.523304
+    },
+    {
+      "at": "2026-12-21T13:14:14.858260+00:00",
+      "pid": 398,
+      "job": 533,
+      "attempt": 1,
+      "recovery_seconds": 4.951277
+    },
+    {
+      "at": "2026-12-21T13:14:16.783642+00:00",
+      "pid": 614,
+      "job": 557,
+      "attempt": 1,
+      "recovery_seconds": 5.15311
+    },
+    {
+      "at": "2026-12-21T13:14:18.505620+00:00",
+      "pid": 686,
+      "job": 587,
+      "attempt": 1,
+      "recovery_seconds": 5.50628
+    },
+    {
+      "at": "2026-12-21T13:14:20.733154+00:00",
+      "pid": 533,
+      "job": 614,
+      "attempt": 1,
+      "recovery_seconds": 5.471746
+    },
+    {
+      "at": "2026-12-21T13:14:22.859599+00:00",
+      "pid": 656,
+      "job": 647,
+      "attempt": 1,
+      "recovery_seconds": 4.96883
+    },
+    {
+      "at": "2026-12-21T13:14:24.783306+00:00",
+      "pid": 721,
+      "job": 673,
+      "attempt": 1,
+      "recovery_seconds": 4.90443
+    },
+    {
+      "at": "2026-12-21T13:14:26.604180+00:00",
+      "pid": 757,
+      "job": 704,
+      "attempt": 1,
+      "recovery_seconds": 5.425275
+    },
+    {
+      "at": "2026-12-21T13:14:28.531850+00:00",
+      "pid": 828,
+      "job": 735,
+      "attempt": 1,
+      "recovery_seconds": 5.813955
+    },
+    {
+      "at": "2026-12-21T13:14:30.961015+00:00",
+      "pid": 900,
+      "job": 772,
+      "attempt": 1,
+      "recovery_seconds": 5.611889
+    },
+    {
+      "at": "2026-12-21T13:14:33.083611+00:00",
+      "pid": 795,
+      "job": 802,
+      "attempt": 1,
+      "recovery_seconds": 5.697282
+    },
+    {
+      "at": "2026-12-21T13:14:35.512285+00:00",
+      "pid": 863,
+      "job": 842,
+      "attempt": 1,
+      "recovery_seconds": 5.468213
+    },
+    {
+      "at": "2026-12-21T13:14:37.544071+00:00",
+      "pid": 943,
+      "job": 872,
+      "attempt": 1,
+      "recovery_seconds": 5.413847
+    },
+    {
+      "at": "2026-12-21T13:14:39.770331+00:00",
+      "pid": 1025,
+      "job": 908,
+      "attempt": 1,
+      "recovery_seconds": 5.209214
+    },
+    {
+      "at": "2026-12-21T13:14:41.694107+00:00",
+      "pid": 979,
+      "job": 934,
+      "attempt": 1,
+      "recovery_seconds": 5.488614
+    },
+    {
+      "at": "2026-12-21T13:14:43.821505+00:00",
+      "pid": 1104,
+      "job": 965,
+      "attempt": 1,
+      "recovery_seconds": 5.374241
+    },
+    {
+      "at": "2026-12-21T13:14:45.544946+00:00",
+      "pid": 1062,
+      "job": 992,
+      "attempt": 1,
+      "recovery_seconds": 5.749901
+    }
+  ],
+  "passed": true
+}
