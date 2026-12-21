@@ -44,3 +44,34 @@ rolled back. After that check the job counts as in flight and drains normally.
 The handler runs outside the claim transaction. A separate update checks a
 per-claim UUID before recording the outcome. This cannot undo external effects
 or recover abandoned claims. Use idempotent handlers.
+
+## Day 4. Lease and ownership checks
+
+Each claim gets a fresh UUID, even when a process claims the same job again.
+A heartbeat thread borrows the connection during handler execution. It stops
+and joins before the terminal update. The shutdown flag does not stop renewal.
+A rejected update or heartbeat exception sets a separate loss flag for the
+handler and suppresses completion.
+
+Renewal and completion lock the row before comparing its deadline against
+PostgreSQL clock_timestamp(). Unlike now(), this reads the server clock after
+any wait for the row. An expired claim cannot revive itself. Checking the UUID
+also rejects a former owner after reassignment. This guards queue state only.
+A delayed process can still issue external requests after ownership changes.
+
+### References and decisions
+
+- PostgreSQL [row locks](https://www.postgresql.org/docs/16/explicit-locking.html)
+  and [SELECT](https://www.postgresql.org/docs/16/sql-select.html) explain the
+  short claim lock. [GoodJob](https://github.com/bensheldon/good_job/blob/main/README.md)
+  describes advisory and skip-locked modes. We release the connection after claim.
+- [Procrastinate worker](https://github.com/procrastinate-org/procrastinate/blob/main/procrastinate/worker.py)
+  tracks worker heartbeats. We renew each claim separately. Compare
+  [pg-boss SQL](https://github.com/timgit/pg-boss/blob/master/src/plans.ts)
+  for skip-locked queries and heartbeat tracking.
+- [River stuck jobs](https://riverqueue.com/docs/stuck-jobs) and
+  [retry policy](https://riverqueue.com/docs/job-retries) distinguish recovery
+  from normal failures. Both recovery and retries remain future work here.
+- [Python signals](https://docs.python.org/3/library/signal.html) inform the
+  main-thread shutdown handler. [Linux fsync](https://man7.org/linux/man-pages/man2/fsync.2.html)
+  describes storage flushes. Durability relies on PostgreSQL's configuration.

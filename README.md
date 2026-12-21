@@ -1,7 +1,7 @@
 # pglater
 
 Schedule Python jobs in the PostgreSQL transaction that writes your application
-data. The Day 3 worker runs synchronous Python handlers. The archived Psycopg 2 worker
+data. The Day 4 worker runs synchronous Python handlers. The archived Psycopg 2 worker
 in prototype/ uses a separate schema and cannot run these jobs.
 
 ## Local setup (PowerShell)
@@ -63,7 +63,7 @@ def report(number):
 The worker polls every second when idle. SIGTERM and SIGINT let the current
 handler finish before exit. Allow a shutdown timeout longer than the handler.
 Exceptions and unknown names currently mark jobs dead and store last_error.
-Automatic retries, heartbeat and crash recovery are pending. A killed worker
+Automatic retries and crash recovery are pending. A killed worker
 can leave a running row indefinitely.
 
 ### Linux shutdown walkthrough
@@ -81,3 +81,16 @@ docker run --rm --network pglater_default --env-file .env -v "${PWD}/src:/app/sr
 The example uses a unique queue in pglater_test. Look for report 50 finishing
 after SIGTERM, exit status 0, 50 done rows and report 51 queued with zero
 attempts. The script removes its own rows after printing the summary.
+
+## Leases
+
+Workers claim for 30 seconds by default and renew every 10 seconds, including
+while draining after SIGTERM. Set --lease-seconds to a positive integer longer
+than expected database and process pauses. Renewal runs at one third of that
+interval. The shutdown example uses a three-second lease for a four-second job.
+
+After a rejected or unconfirmed renewal the worker skips completion. A
+synchronous handler cannot be safely interrupted by the heartbeat thread.
+In a handler, check scheduler.lease_lost() between chunks and return early
+if true. This flag reports detected loss only. Keep effects idempotent.
+The expired row remains running until a reaper is implemented.
