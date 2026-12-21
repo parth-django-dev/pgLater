@@ -14,7 +14,7 @@ with psycopg.connect(os.environ["DATABASE_URL"]) as db:
         enqueue(db, "report", {"number": n, "delay": 4 if n == 50 else 0},
                 queue=os.environ["QUEUE"])
 PY
-python -m pglater.worker worker --module examples.jobs --queue "$QUEUE" >/tmp/reports &
+python -m pglater.worker worker --lease-seconds 3 --module examples.jobs --queue "$QUEUE" >/tmp/reports &
 worker=$!
 for i in $(seq 1 200); do
     if grep -qx 'Starting report 50' /tmp/reports; then break; fi
