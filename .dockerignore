@@ -1,0 +1,14 @@
+**
+!pyproject.toml
+!README.md
+!src/
+!src/pglater/
+!src/pglater/*.py
+!examples/
+!examples/*.py
+!examples/*.sh
+!migrations/
+!migrations/*.sql
+!chaos/
+!chaos/run_chaos.py
+**/__pycache__/

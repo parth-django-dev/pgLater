@@ -11,3 +11,4 @@ dist/
 .mypy_cache/
 .pgcheck/
 .testpg/
+/results/

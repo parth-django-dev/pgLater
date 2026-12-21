@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pglater"
-version = "0.0.1"
+version = "0.1.0"
 description = "Transactional delayed jobs for PostgreSQL"
 requires-python = ">=3.11"
 dependencies = ["psycopg[binary,pool]>=3.2,<4"]
@@ -29,3 +29,4 @@ strict = true
 
 [project.scripts]
 pglater = "pglater.worker:main"
+

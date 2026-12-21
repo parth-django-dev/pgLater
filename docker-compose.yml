@@ -5,7 +5,7 @@ services:
       POSTGRES_DB: pglater_dev
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     ports:
-      - "127.0.0.1:55432:5432"
+      - "127.0.0.1:${PGLATER_PORT:-55432}:5432"
     volumes:
       - data:/var/lib/postgresql/data
       - ./docker-init.sql:/docker-entrypoint-initdb.d/01-test.sql:ro
@@ -15,5 +15,17 @@ services:
       interval: 2s
       timeout: 3s
       retries: 30
+  chaos:
+    profiles: ["checks"]
+    build: .
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./results:/results
+    command: ["python", "/app/chaos/run_chaos.py"]
 volumes:
   data:
+
