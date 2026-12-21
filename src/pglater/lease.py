@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from datetime import timedelta
 from threading import Event
 
+from psycopg import sql
 from psycopg_pool import ConnectionPool
 
 log = logging.getLogger(__name__)
@@ -27,26 +28,30 @@ class Lease:
             db.execute("SET LOCAL lock_timeout = '1s'")
             db.execute("SET LOCAL statement_timeout = '5s'")
             db.execute("SELECT id FROM jobs WHERE id = %s FOR UPDATE", (self.job_id,))
-            result = db.execute(
+            if not finish:
+                change = "locked_until = clock_timestamp() + %(duration)s"
+            elif error is None:
+                change = """
+                    status = 'done', last_error = NULL, finished_at = clock_timestamp(),
+                    locked_by = NULL, locked_until = NULL
                 """
-                UPDATE jobs
-                SET locked_until = CASE WHEN %(finish)s THEN NULL
-                                        ELSE clock_timestamp() + %(duration)s END,
-                    locked_by = CASE WHEN %(finish)s THEN NULL ELSE locked_by END,
-                    status = CASE WHEN %(finish)s THEN %(status)s ELSE status END,
-                    last_error = CASE WHEN %(finish)s THEN %(error)s ELSE last_error END,
-                    finished_at = CASE WHEN %(finish)s THEN clock_timestamp() END
-                WHERE id = %(id)s AND status = 'running' AND locked_by = %(owner)s
-                  AND locked_until > clock_timestamp()
-                """,
-                {
-                    "finish": finish,
-                    "duration": self.duration,
-                    "id": self.job_id,
-                    "owner": self.owner,
-                    "status": "dead" if error else "done",
-                    "error": error,
-                },
+            else:
+                change = """
+                    status = CASE WHEN attempts >= max_attempts THEN 'dead' ELSE 'queued' END,
+                    last_error = %(error)s, locked_by = NULL, locked_until = NULL,
+                    finished_at = CASE WHEN attempts >= max_attempts THEN clock_timestamp() END,
+                    run_at = CASE WHEN attempts >= max_attempts THEN run_at
+                        ELSE clock_timestamp() + interval '1 second' *
+                            least(3600.0, power(2.0::float8, least(attempts, 12))) *
+                            (0.75 + random() * 0.25) END
+                """
+            result = db.execute(
+                sql.SQL("""
+                    UPDATE jobs SET {}
+                    WHERE id = %(id)s AND status = 'running' AND locked_by = %(owner)s
+                      AND locked_until > clock_timestamp()
+                """).format(sql.SQL(change)),
+                {"duration": self.duration, "id": self.job_id, "owner": self.owner, "error": error},
             )
         if not result.rowcount:
             self.lost.set()
