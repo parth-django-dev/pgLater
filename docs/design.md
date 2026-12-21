@@ -35,3 +35,12 @@ Run scripts/explain_claim.py with the project interpreter after loading the
 local test password as shown in the README. It inserts one due job and 999
 future jobs in a unique queue and rolls back the entire EXPLAIN ANALYZE run.
 PostgreSQL sequence values still advance.
+
+## Graceful shutdown
+
+A process runs one synchronous handler at a time. A signal sets a stop flag
+and wakes the idle poll. A claim interrupted before the final stop check is
+rolled back. After that check the job counts as in flight and drains normally.
+The handler runs outside the claim transaction. A separate update checks a
+per-claim UUID before recording the outcome. This cannot undo external effects
+or recover abandoned claims. Use idempotent handlers.

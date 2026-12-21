@@ -1,7 +1,7 @@
 # pglater
 
 Schedule Python jobs in the PostgreSQL transaction that writes your application
-data. This Day 1 build supports enqueueing only. The archived Psycopg 2 worker
+data. The Day 3 worker runs synchronous Python handlers. The archived Psycopg 2 worker
 in prototype/ uses a separate schema and cannot run these jobs.
 
 ## Local setup (PowerShell)
@@ -44,3 +44,40 @@ Pass an aware datetime as run_at to schedule for later. A duplicate key returns
 None. See [design notes](docs/design.md) for transaction and key scope.
 
 Run `.\.venv\Scripts\python.exe -m pytest` against the local Docker test database.
+
+## Running a worker
+
+Set DATABASE_URL to your application database and install your handler module.
+Run `pglater worker --module myapp.jobs --queue default`. The default module is
+`jobs`, configurable with PGLATER_MODULE. Every worker on a queue must register
+all its handlers. Payload keys become keyword arguments.
+
+```python
+from pglater import scheduler
+
+@scheduler.job("report")
+def report(number):
+    print(f"Report {number}")
+```
+
+The worker polls every second when idle. SIGTERM and SIGINT let the current
+handler finish before exit. Allow a shutdown timeout longer than the handler.
+Exceptions and unknown names currently mark jobs dead and store last_error.
+Automatic retries, heartbeat and crash recovery are pending. A killed worker
+can leave a running row indefinitely.
+
+### Linux shutdown walkthrough
+
+Start the local Compose database and apply the migration first. From the repo
+root in PowerShell, use the generated local .env with only POSTGRES_PASSWORD.
+
+```powershell
+docker run --name pglater-day3-deps python:3.12-slim python -m pip install "psycopg[binary,pool]>=3.2,<4"
+docker commit pglater-day3-deps pglater-local:day3
+docker rm pglater-day3-deps
+docker run --rm --network pglater_default --env-file .env -v "${PWD}/src:/app/src:ro" -v "${PWD}/examples:/app/examples:ro" pglater-local:day3 sh /app/examples/shutdown.sh
+```
+
+The example uses a unique queue in pglater_test. Look for report 50 finishing
+after SIGTERM, exit status 0, 50 done rows and report 51 queued with zero
+attempts. The script removes its own rows after printing the summary.
