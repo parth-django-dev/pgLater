@@ -75,3 +75,17 @@ A delayed process can still issue external requests after ownership changes.
 - [Python signals](https://docs.python.org/3/library/signal.html) inform the
   main-thread shutdown handler. [Linux fsync](https://man7.org/linux/man-pages/man2/fsync.2.html)
   describes storage flushes. Durability relies on PostgreSQL's configuration.
+
+## Day 5. Recovery and retries
+
+A queue-scoped sweep locks up to 100 expired rows with SKIP LOCKED.
+Concurrent sweepers skip one another and leave live claims untouched.
+The monotonic process clock only limits sweep frequency. PostgreSQL decides
+eligibility and expiry. Each claim increments attempts exactly once.
+Expired jobs retain their original due time so recovery can proceed immediately.
+
+Handler errors use the same owner and deadline guard as success. PostgreSQL
+chooses a random delay in the upper quarter of the capped exponential window.
+Clamping the exponent to 12 avoids overflow before the one-hour cap.
+At the limit, both paths clear ownership and set finished_at. A successful
+retry clears the old error. The reaper preserves any earlier handler error.

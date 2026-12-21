@@ -1,7 +1,7 @@
 # pglater
 
 Schedule Python jobs in the PostgreSQL transaction that writes your application
-data. The Day 4 worker runs synchronous Python handlers. The archived Psycopg 2 worker
+data. The worker runs synchronous Python handlers. The archived Psycopg 2 worker
 in prototype/ uses a separate schema and cannot run these jobs.
 
 ## Local setup (PowerShell)
@@ -62,9 +62,7 @@ def report(number):
 
 The worker polls every second when idle. SIGTERM and SIGINT let the current
 handler finish before exit. Allow a shutdown timeout longer than the handler.
-Exceptions and unknown names currently mark jobs dead and store last_error.
-Automatic retries and crash recovery are pending. A killed worker
-can leave a running row indefinitely.
+Handler failures, including unknown names, retry up to the configured attempt limit.
 
 ### Linux shutdown walkthrough
 
@@ -93,4 +91,33 @@ After a rejected or unconfirmed renewal the worker skips completion. A
 synchronous handler cannot be safely interrupted by the heartbeat thread.
 In a handler, check scheduler.lease_lost() between chunks and return early
 if true. This flag reports detected loss only. Keep effects idempotent.
-The expired row remains running until a reaper is implemented.
+Each worker checks its queue for expired leases between jobs.
+
+## Recovery and retries
+
+Workers check their own queue on startup and at most once per second between
+jobs. Each sweep recovers up to 100 expired claims. A busy worker finishes its
+handler before sweeping again. Keep a worker running for each queue.
+
+A claim consumes an attempt, including when the process crashes. Expired jobs
+are eligible immediately after recovery. Handler errors schedule another try
+after 75 to 100 percent of min(2^attempts, 3600) seconds. The first two waits
+are 1.5 to 2 seconds and 3 to 4 seconds, plus polling and queue latency.
+After max_attempts (default 5), failures and expired claims become dead.
+Inspect last_error and finished_at on the jobs table. Rows remain for review.
+
+A crash can happen before a handler starts or after it produces an external
+effect. Claims can exhaust the budget without a successful execution.
+Use idempotent handlers and supervise the worker process.
+
+### Recovery walkthrough
+
+Use the local image and database from the shutdown walkthrough above.
+
+```powershell
+docker run --rm --network pglater_default --env-file .env -v "${PWD}/src:/app/src:ro" -v "${PWD}/examples:/app/examples:ro" pglater-local:day3 env PYTHONPATH=/app/src:/app python /app/examples/recovery.py
+```
+
+The first report should finish on attempt two after SIGKILL. The second
+deliberately omits a required argument. Expect three TypeError logs and a
+dead row. The example cleans up its own queue after printing the transitions.
