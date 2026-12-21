@@ -1,4 +1,4 @@
-# Day 1 decisions
+# How pglater schedules and recovers jobs
 
 ## Transaction ownership
 
@@ -45,7 +45,7 @@ The handler runs outside the claim transaction. A separate update checks a
 per-claim UUID before recording the outcome. This cannot undo external effects
 or recover abandoned claims. Use idempotent handlers.
 
-## Day 4. Lease and ownership checks
+## Leases and fencing
 
 Each claim gets a fresh UUID, even when a process claims the same job again.
 A heartbeat thread borrows the connection during handler execution. It stops
@@ -71,12 +71,12 @@ A delayed process can still issue external requests after ownership changes.
   for skip-locked queries and heartbeat tracking.
 - [River stuck jobs](https://riverqueue.com/docs/stuck-jobs) and
   [retry policy](https://riverqueue.com/docs/job-retries) distinguish recovery
-  from normal failures. Both recovery and retries remain future work here.
+  from normal failures. The worker handles those paths separately.
 - [Python signals](https://docs.python.org/3/library/signal.html) inform the
   main-thread shutdown handler. [Linux fsync](https://man7.org/linux/man-pages/man2/fsync.2.html)
   describes storage flushes. Durability relies on PostgreSQL's configuration.
 
-## Day 5. Recovery and retries
+## Recovery and retries
 
 A queue-scoped sweep locks up to 100 expired rows with SKIP LOCKED.
 Concurrent sweepers skip one another and leave live claims untouched.
@@ -90,16 +90,18 @@ Clamping the exponent to 12 avoids overflow before the one-hour cap.
 At the limit, both paths clear ownership and set finished_at. A successful
 retry clears the old error. The reaper preserves any earlier handler error.
 
-## Day 6 measurement protocol (proposal)
+## Why at-least-once delivery
 
-Review review/day6.patch before applying it. The proposed script uses the
-local image from the README and a unique schema in pglater_test. From the
-project root after application, run these commands in PowerShell.
+An external service can accept a request just before the worker dies. The
+database has no way to tell whether that happened. Reclaiming the job favors
+another attempt over silently discarding it. Pass a stable idempotency key
+to downstream services or use a unique constraint with the business write.
+The enqueue key alone only prevents duplicate submissions.
 
-```powershell
-New-Item -ItemType Directory -Force chaos/results | Out-Null
-docker run --rm --network pglater_default --env-file .env -v "${PWD}/src:/app/src:ro" -v "${PWD}/migrations:/app/migrations:ro" -v "${PWD}/chaos:/app/chaos:ro" -v "${PWD}/chaos/results:/results" pglater-local:day3 env PYTHONPATH=/app/src:/app/chaos python /app/chaos/run_chaos.py
-```
+## Measurement protocol
+
+Run `docker compose run --build --rm chaos` as described in the README.
+The script runs the migration in a unique schema in pglater_test.
 
 The run replaces a random worker every 1.5 to 2.5 seconds while work remains
 queued. A five-second lease shortens recovery for this experiment. Kills
