@@ -28,4 +28,3 @@ services:
     command: ["python", "/app/chaos/run_chaos.py"]
 volumes:
   data:
-

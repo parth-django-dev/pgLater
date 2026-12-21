@@ -29,4 +29,3 @@ strict = true
 
 [project.scripts]
 pglater = "pglater.worker:main"
-
