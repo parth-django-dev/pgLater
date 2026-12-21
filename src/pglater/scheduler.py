@@ -6,7 +6,7 @@ from typing import Any, TypeVar
 
 from .enqueue import enqueue
 
-__all__ = ["job", "enqueue", "dispatch"]
+__all__ = ["dispatch", "enqueue", "job"]
 
 Handler = Callable[..., Any]
 F = TypeVar("F", bound=Handler)
