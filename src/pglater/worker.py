@@ -7,6 +7,7 @@ import signal
 from datetime import timedelta
 from importlib import import_module
 from threading import Event, Thread
+from time import monotonic
 from types import FrameType
 from uuid import uuid4
 
@@ -15,6 +16,7 @@ from psycopg_pool import ConnectionPool
 from . import scheduler
 from .claim import claim
 from .lease import Lease
+from .reaper import reap
 
 log = logging.getLogger(__name__)
 
@@ -69,7 +71,12 @@ def main() -> None:
     signal.signal(signal.SIGINT, shutdown)
     import_module(args.module)
     with ConnectionPool(os.environ["DATABASE_URL"], min_size=1, max_size=1) as pool:
+        next_sweep = 0.0
         while not stop.is_set():
+            if monotonic() >= next_sweep:
+                with pool.connection() as db:
+                    reap(db, args.queue)
+                next_sweep = monotonic() + 1
             if not run_once(pool, args.queue, stop, args.lease_seconds):
                 stop.wait(1)
 
