@@ -89,3 +89,30 @@ chooses a random delay in the upper quarter of the capped exponential window.
 Clamping the exponent to 12 avoids overflow before the one-hour cap.
 At the limit, both paths clear ownership and set finished_at. A successful
 retry clears the old error. The reaper preserves any earlier handler error.
+
+## Day 6 measurement protocol (proposal)
+
+Review review/day6.patch before applying it. The proposed script uses the
+local image from the README and a unique schema in pglater_test. From the
+project root after application, run these commands in PowerShell.
+
+```powershell
+New-Item -ItemType Directory -Force chaos/results | Out-Null
+docker run --rm --network pglater_default --env-file .env -v "${PWD}/src:/app/src:ro" -v "${PWD}/migrations:/app/migrations:ro" -v "${PWD}/chaos:/app/chaos:ro" -v "${PWD}/chaos/results:/results" pglater-local:day3 env PYTHONPATH=/app/src:/app/chaos python /app/chaos/run_chaos.py
+```
+
+The run replaces a random worker every 1.5 to 2.5 seconds while work remains
+queued. A five-second lease shortens recovery for this experiment. Kills
+stop during final drain. A kill between jobs has no recovery sample.
+
+The claim trigger records database time inside the claim transaction.
+The supervisor samples database time immediately after sending SIGKILL.
+Subtracting that sample from the next claim timestamp approximates recovery
+and excludes the delay between sending the signal and sampling PostgreSQL.
+A claim is distinct from a handler recording its simulated side effect.
+
+The JSON reports extra execution rows divided by done jobs as a fraction.
+Interpret this only on passing runs. Missing rows, unfinished jobs, dead jobs,
+done jobs with no execution, missing reclaim samples or no observed recoveries
+fail the run. Zero duplicates in a run cannot establish exactly-once delivery.
+The script removes its generated schema on normal exit or handled failure.
