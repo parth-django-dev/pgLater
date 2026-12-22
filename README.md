@@ -85,6 +85,31 @@ Inspect recent jobs from another terminal.
 docker compose exec db psql -U postgres -d pglater_dev -c "SELECT id,name,status,attempts,run_at,last_error FROM jobs ORDER BY id DESC LIMIT 10"
 ```
 
+## Operator commands
+
+Use the same DATABASE_URL and PGPASSWORD as the worker. After upgrading an
+existing checkout, reinstall with `.\.venv\Scripts\python.exe -m pip install -e ".[dev]"`
+to update the console command and install Typer.
+
+```powershell
+.\.venv\Scripts\pglater.exe stats
+.\.venv\Scripts\pglater.exe stats --queue default --json
+.\.venv\Scripts\pglater.exe list --queue default --status dead --limit 10
+.\.venv\Scripts\pglater.exe list --status queued --json
+```
+
+List returns the newest IDs first, 20 by default (1-1000). It omits payloads,
+ownership tokens and raw errors. Stats counts all matching rows, including
+history. Due is a subset of queued and expired is a subset of running.
+Both commands emit a JSON array with --json.
+
+After checking the ID and database, use `pglater cancel JOB_ID` to cancel
+a queued job or `pglater retry JOB_ID` to requeue a dead job immediately.
+Retry resets attempts to zero and clears the previous error. Inspect last_error
+first if you need the failure details. Both operations preserve the original
+idempotency key. A concurrent claim prevents cancellation. The command exits
+with status 1 if the job is missing or ineligible. Invalid arguments exit 2.
+
 ## Guarantees and limits
 
 - **Atomic enqueue.** Pass an active Psycopg 3 transaction or its connection.

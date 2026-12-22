@@ -118,3 +118,12 @@ Interpret this only on passing runs. Missing rows, unfinished jobs, dead jobs,
 done jobs with no execution, missing reclaim samples or no observed recoveries
 fail the run. Zero duplicates in a run cannot establish exactly-once delivery.
 The script removes its generated schema on normal exit or handled failure.
+
+## Operator state changes
+
+Cancellation and retry each use a single conditional UPDATE by primary key.
+If another transaction claims the job first, PostgreSQL rechecks the status
+after waiting for the row lock. A zero row count is a refused transition.
+Only dead jobs get a fresh retry budget. Retaining the row preserves its
+submission key. Exact queue statistics scan history and should be queried
+on demand rather than polled rapidly on large tables.
