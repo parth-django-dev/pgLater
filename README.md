@@ -85,6 +85,35 @@ Inspect recent jobs from another terminal.
 docker compose exec db psql -U postgres -d pglater_dev -c "SELECT id,name,status,attempts,run_at,last_error FROM jobs ORDER BY id DESC LIMIT 10"
 ```
 
+## Recurring jobs
+
+Fresh Compose databases load both migrations. For an existing 0.1.0 database,
+apply `migrations/002_schedules.sql` once per database and restart workers.
+Install the updated package to include croniter. Workers on the original
+schema continue processing one-off jobs.
+
+```python
+import os
+import psycopg
+from pglater import schedule, unschedule
+
+with psycopg.connect(os.environ["DATABASE_URL"]) as db:
+    schedule(db, "hourly-report", "0 * * * *", "report", {"number": 42})
+```
+
+Run a worker on the same queue. The first job is due at the next whole UTC
+hour. Use `* * * * *` for every minute. The five numeric fields are minute,
+hour, day of month, month, and day of week. Lists, ranges and steps are
+supported. Use `unschedule(db, "hourly-report")` in a transaction to stop
+future creation. Already queued jobs remain in place.
+
+Schedule keys are global. Reusing a key updates the handler, payload, queue
+and retry limit for future job creation. An unchanged cron string preserves
+the next deadline, including overdue work. Changing the expression starts
+at the next matching time after registration. Missed runs catch up one per
+schedule per worker sweep. Runs may overlap. Inspect deadlines with
+`SELECT schedule_key, queue, cron, next_fire FROM schedules;`.
+
 ## Operator commands
 
 Use the same DATABASE_URL and PGPASSWORD as the worker. After upgrading an
@@ -134,7 +163,7 @@ with status 1 if the job is missing or ineligible. Invalid arguments exit 2.
   logs and stored errors from sensitive data. Retention is operator-managed.
 - **Operations.** Run one worker per process under a supervisor. SIGTERM
   drains the current job. Allow sufficient shutdown time. A stalled handler
-  can keep renewing, so bound external calls. There is no cron, dashboard,
+  can keep renewing, so bound external calls. There is no dashboard,
   workflow engine or result store in this release.
 
 ## Crash recovery evidence

@@ -127,3 +127,13 @@ after waiting for the row lock. A zero row count is a refused transition.
 Only dead jobs get a fresh retry budget. Retaining the row preserves its
 submission key. Exact queue statistics scan history and should be queried
 on demand rather than polled rapidly on large tables.
+
+## Recurring schedules
+
+The worker checks for migration 002 at startup. On each sweep it locks up
+to 100 due schedules for its own queue and skips rows held by other workers.
+Job insertion and advancing next_fire commit together. Computing the next
+minute from the previous deadline preserves missed occurrences after downtime.
+A unique partial index on (schedule_id, fire_time) guards against replay.
+Retries move run_at without changing fire_time. Removing a schedule leaves
+job history intact. Recreating the same key assigns a new schedule ID.
