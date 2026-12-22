@@ -15,6 +15,7 @@ from . import scheduler
 from .claim import claim
 from .lease import Lease
 from .reaper import reap
+from .recurring import materialize
 
 log = logging.getLogger(__name__)
 
@@ -61,11 +62,19 @@ def serve(dsn: str, module: str, queue: str, lease_seconds: int) -> None:
     signal.signal(signal.SIGINT, shutdown)
     import_module(module)
     with ConnectionPool(dsn, min_size=1, max_size=1) as pool:
+        with pool.connection() as db:
+            recurring = db.execute("SELECT to_regclass('schedules') IS NOT NULL").fetchone() == (
+                True,
+            )
+        if not recurring:
+            log.info("One-off jobs only. Apply migration 002 and restart to enable schedules.")
         next_sweep = 0.0
         while not stop.is_set():
             if monotonic() >= next_sweep:
                 with pool.connection() as db:
                     reap(db, queue)
+                    if recurring:
+                        materialize(db, queue)
                 next_sweep = monotonic() + 1
             if not run_once(pool, queue, stop, lease_seconds):
                 stop.wait(1)
