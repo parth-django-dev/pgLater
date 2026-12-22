@@ -1,8 +1,6 @@
 """Single-process worker. Run one process per container."""
 
-import argparse
 import logging
-import os
 import signal
 from datetime import timedelta
 from importlib import import_module
@@ -52,15 +50,7 @@ def run_once(pool: ConnectionPool, queue: str, stop: Event, lease_seconds: int =
     return True
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(prog="pglater worker")
-    parser.add_argument("command", choices=["worker"])
-    parser.add_argument("--module", default=os.getenv("PGLATER_MODULE", "jobs"))
-    parser.add_argument("--queue", default="default")
-    parser.add_argument("--lease-seconds", type=int, default=30)
-    args = parser.parse_args()
-    if args.lease_seconds <= 0:
-        parser.error("--lease-seconds must be positive")
+def serve(dsn: str, module: str, queue: str, lease_seconds: int) -> None:
     logging.basicConfig(level=logging.INFO)
     stop = Event()
 
@@ -69,17 +59,19 @@ def main() -> None:
 
     signal.signal(signal.SIGTERM, shutdown)
     signal.signal(signal.SIGINT, shutdown)
-    import_module(args.module)
-    with ConnectionPool(os.environ["DATABASE_URL"], min_size=1, max_size=1) as pool:
+    import_module(module)
+    with ConnectionPool(dsn, min_size=1, max_size=1) as pool:
         next_sweep = 0.0
         while not stop.is_set():
             if monotonic() >= next_sweep:
                 with pool.connection() as db:
-                    reap(db, args.queue)
+                    reap(db, queue)
                 next_sweep = monotonic() + 1
-            if not run_once(pool, args.queue, stop, args.lease_seconds):
+            if not run_once(pool, queue, stop, lease_seconds):
                 stop.wait(1)
 
 
 if __name__ == "__main__":
+    from .cli import main
+
     main()
