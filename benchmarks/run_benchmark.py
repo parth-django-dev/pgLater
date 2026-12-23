@@ -20,15 +20,17 @@ DSN = "host=db dbname=pglater_test user=postgres connect_timeout=5"
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def worker(schema, ready, start, counters, index):
+def worker(schema, ready, start, counters, index, workload):
     @scheduler.job("warm")
     def warm():
         ready.put(index)
         if not start.wait(90):
             raise TimeoutError("Worker release timed out")
 
-    @scheduler.job("noop")
-    def noop():
+    @scheduler.job(workload)
+    def measured():
+        if workload == "io":
+            time.sleep(0.050)
         # Each process owns one slot. No database writes in the handler.
         counters[index] += 1
 
@@ -55,7 +57,7 @@ def usage():
     return int(stats["usage_usec"]) / 1e6, int((root / "memory.current").read_text())
 
 
-def trial(db, n, jobs):
+def trial(db, n, jobs, workload):
     name = "bench_" + uuid4().hex
     schema = sql.Identifier(name)
     workers = []
@@ -71,15 +73,15 @@ def trial(db, n, jobs):
         db.execute(
             """
             INSERT INTO jobs (name, run_at)
-            SELECT CASE WHEN i <= %s THEN 'warm' ELSE 'noop' END,
+            SELECT CASE WHEN i <= %s THEN 'warm' ELSE %s::text END,
                    now() - interval '1 hour' + i * interval '1 microsecond'
             FROM generate_series(1, %s) AS i ORDER BY i
         """,
-            (n, jobs + n),
+            (n, workload, jobs + n),
         )
         db.execute("ANALYZE jobs")
         for i in range(n):
-            p = ctx.Process(target=worker, args=(name, ready, start, counters, i))
+            p = ctx.Process(target=worker, args=(name, ready, start, counters, i, workload))
             p.start()
             workers.append(p)
         if {ready.get(timeout=60) for _ in workers} != set(range(n)):
@@ -103,11 +105,14 @@ def trial(db, n, jobs):
         elapsed = time.perf_counter() - before
         final = usage()
         stop(workers)
-        total, done, once = db.execute("""
+        total, done, once = db.execute(
+            """
             SELECT count(*), count(*) FILTER (WHERE status='done'),
                 count(*) FILTER (WHERE attempts=1)
-            FROM jobs WHERE name='noop'
-        """).fetchone()
+            FROM jobs WHERE name=%s
+        """,
+            (workload,),
+        ).fetchone()
         if (total, done, once, sum(counters)) != (jobs,) * 4 or any(p.exitcode for p in workers):
             raise RuntimeError(f"Invalid run: {total=} {done=} {once=} executions={sum(counters)}")
         return {
@@ -168,16 +173,26 @@ def metadata(db):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--pilot", action="store_true")
+    parser.add_argument("--workload", choices=("noop", "io"), default="noop")
     args = parser.parse_args()
     os.environ["PGPASSWORD"] = os.environ["POSTGRES_PASSWORD"]
     jobs = 1000 if args.pilot else 10000
+    if args.workload == "io":
+        jobs = 100 if args.pilot else 1000
     orders = [[1, 2, 4, 8]] if args.pilot else [[1, 2, 4, 8], [8, 4, 2, 1], [2, 8, 1, 4]]
     path = Path("/results") / ("pilot.json" if args.pilot else "throughput.json")
+    if args.workload == "io":
+        path = path.with_name("io_pilot.json" if args.pilot else "io.json")
     with psycopg.connect(DSN, autocommit=True) as db:
-        report = {"environment": metadata(db), "trials": []}
+        report = {
+            "workload": args.workload,
+            "delay_ms": 50 if args.workload == "io" else 0,
+            "environment": metadata(db),
+            "trials": [],
+        }
         for order in orders:
             for n in order:
-                row = trial(db, n, jobs)
+                row = trial(db, n, jobs, args.workload)
                 report["trials"].append(row)
                 print(
                     f"{n} workers: {row['jobs_per_second']:.2f} jobs/s, {row['seconds']:.2f}s",
