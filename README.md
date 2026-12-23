@@ -198,3 +198,7 @@ On a local PostgreSQL 16 Docker setup, eight workers completed a median
 of **1,360 preloaded no-op jobs/s** across three 10,000-job trials, 4.88x
 the single-worker median. See the [benchmark report](benchmarks/README.md)
 for raw results, workload limits, hardware and reproduction commands.
+
+With a simulated 50 ms blocking wait per job, the median rose from 16.76
+jobs/s with one worker to 134.21 with eight. All 12,000 measured jobs
+completed in one attempt. See the [simulated I/O results](benchmarks/README.md#simulated-io-workload).

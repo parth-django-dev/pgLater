@@ -1,0 +1,5 @@
+workers,run_1,run_2,run_3,median_jobs_per_second,speedup,efficiency_percent,ideal_jobs_per_second,percent_of_ideal,effective_ms_per_job_per_worker,worker_container_avg_cores,worker_container_end_MiB
+1,17.09,16.7,16.76,16.76,1.0,100.0,20.0,83.81,59.66,0.07,58.84
+2,33.82,33.43,31.04,33.43,1.995,99.73,40.0,83.58,59.83,0.12,82.52
+4,67.14,67.18,67.2,67.18,4.008,100.21,80.0,83.98,59.54,0.21,129.76
+8,133.12,134.38,134.21,134.21,8.008,100.09,160.0,83.88,59.61,0.41,224.65
