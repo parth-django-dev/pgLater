@@ -80,9 +80,12 @@ def worker(
     module: Annotated[str, typer.Option(envvar="PGLATER_MODULE")] = "jobs",
     queue: str = "default",
     lease_seconds: Annotated[int, typer.Option(min=1)] = 30,
+    listen: Annotated[
+        bool, typer.Option("--listen/--no-listen", help="Wake on committed jobs.")
+    ] = True,
 ) -> None:
     """Process one queue until interrupted."""
-    serve(dsn(), module, queue, lease_seconds)
+    serve(dsn(), module, queue, lease_seconds, listen)
 
 
 @app.command("list")

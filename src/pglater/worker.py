@@ -14,6 +14,7 @@ from psycopg_pool import ConnectionPool
 from . import scheduler
 from .claim import claim
 from .lease import Lease
+from .notify import notifications
 from .reaper import reap
 from .recurring import materialize
 
@@ -51,7 +52,7 @@ def run_once(pool: ConnectionPool, queue: str, stop: Event, lease_seconds: int =
     return True
 
 
-def serve(dsn: str, module: str, queue: str, lease_seconds: int) -> None:
+def serve(dsn: str, module: str, queue: str, lease_seconds: int, listen: bool = True) -> None:
     logging.basicConfig(level=logging.INFO)
     stop = Event()
 
@@ -66,18 +67,27 @@ def serve(dsn: str, module: str, queue: str, lease_seconds: int) -> None:
             recurring = db.execute("SELECT to_regclass('schedules') IS NOT NULL").fetchone() == (
                 True,
             )
+            enabled = listen and db.execute(
+                """SELECT EXISTS (SELECT FROM pg_trigger WHERE tgrelid = 'jobs'::regclass
+                   AND tgname = 'pglater_ready' AND tgenabled IN ('O', 'A'))"""
+            ).fetchone() == (True,)
+        if listen and not enabled:
+            log.info("Using polling. Install migration 003 and restart for notifications.")
         if not recurring:
             log.info("One-off jobs only. Apply migration 002 and restart to enable schedules.")
-        next_sweep = 0.0
-        while not stop.is_set():
-            if monotonic() >= next_sweep:
-                with pool.connection() as db:
-                    reap(db, queue)
-                    if recurring:
-                        materialize(db, queue)
-                next_sweep = monotonic() + 1
-            if not run_once(pool, queue, stop, lease_seconds):
-                stop.wait(1)
+        with notifications(dsn, queue, enabled) as wake:
+            next_sweep = 0.0
+            while not stop.is_set():
+                # Clear before checking the database so a concurrent commit wakes the wait.
+                wake.clear()
+                if monotonic() >= next_sweep:
+                    with pool.connection() as db:
+                        reap(db, queue)
+                        if recurring:
+                            materialize(db, queue)
+                    next_sweep = monotonic() + 1
+                if not run_once(pool, queue, stop, lease_seconds):
+                    wake.wait(1)
 
 
 if __name__ == "__main__":
