@@ -46,6 +46,15 @@ def stop(workers):
             child.join()
 
 
+def usage():
+    """Worker container only, excluding the separate PostgreSQL container."""
+    root = Path("/sys/fs/cgroup")
+    if not (root / "memory.current").exists():
+        return None
+    stats = dict(line.split() for line in (root / "cpu.stat").read_text().splitlines())
+    return int(stats["usage_usec"]) / 1e6, int((root / "memory.current").read_text())
+
+
 def trial(db, n, jobs):
     name = "bench_" + uuid4().hex
     schema = sql.Identifier(name)
@@ -75,6 +84,7 @@ def trial(db, n, jobs):
             workers.append(p)
         if {ready.get(timeout=60) for _ in workers} != set(range(n)):
             raise RuntimeError("Warm-up barrier failed")
+        initial = usage()
         before = time.perf_counter()
         start.set()
         while True:
@@ -82,13 +92,16 @@ def trial(db, n, jobs):
                 raise RuntimeError("Worker exited during measurement")
             if time.perf_counter() - before > 900:
                 raise TimeoutError("Trial exceeded 15 minutes")
-            if sum(counters) >= jobs:
-                if not db.execute("""
+            if (
+                sum(counters) >= jobs
+                and not db.execute("""
                     SELECT EXISTS (SELECT FROM jobs WHERE status IN ('queued','running'))
-                """).fetchone()[0]:
-                    break
+                """).fetchone()[0]
+            ):
+                break
             time.sleep(0.01)
         elapsed = time.perf_counter() - before
+        final = usage()
         stop(workers)
         total, done, once = db.execute("""
             SELECT count(*), count(*) FILTER (WHERE status='done'),
@@ -101,6 +114,10 @@ def trial(db, n, jobs):
             "workers": n,
             "jobs": jobs,
             "seconds": elapsed,
+            "worker_container_avg_cores": (final[0] - initial[0]) / elapsed
+            if initial and final
+            else None,
+            "worker_container_end_bytes": final[1] if final else None,
             "jobs_per_second": jobs / elapsed,
             "executions_by_worker": list(counters),
             "done": done,
