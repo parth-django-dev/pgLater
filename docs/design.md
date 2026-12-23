@@ -137,3 +137,17 @@ minute from the previous deadline preserves missed occurrences after downtime.
 A unique partial index on (schedule_id, fire_time) guards against replay.
 Retries move run_at without changing fire_time. Removing a schedule leaves
 job history intact. Recreating the same key assigns a new schedule ID.
+
+## Notifications and polling
+
+A queue-specific LISTEN session runs in autocommit mode. The channel uses
+a fixed-length digest of the queue name to fit PostgreSQL identifiers. The
+payload contains no job data. Matching queues across schemas may wake each
+other, but the claim query still enforces queue, schema and deadline.
+
+The worker clears its event before the database check. A concurrent commit
+then either becomes visible to that check or wakes the next wait. Subscribing
+also sets the event to close the startup and reconnect gap. Notifications can
+coalesce. Workers drain available jobs without waiting between claims.
+The one-second timeout remains necessary because the passage of time alone
+does not fire a database trigger.

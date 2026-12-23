@@ -123,6 +123,26 @@ Reusing the schedule key updates the definition. Keeping the same expression pre
 
 Both read commands support `--json`. Inspect `last_error` before retrying because retry clears it. Mutations exit with code 1 for a missing or ineligible job. Invalid arguments exit with code 2.
 
+## Worker wake-ups
+
+With migration 003 installed, each worker opens one extra PostgreSQL session
+to listen for its queue. A trigger sends an empty notification when a job
+becomes immediately eligible. Workers see the hint after commit. They still
+check PostgreSQL once a second when idle so delayed jobs, retry deadlines,
+cron and lease recovery continue to work without notifications.
+
+Use `pglater worker --module myapp.jobs --no-listen` to avoid the extra
+session, including when using a transaction-pooling proxy. A disconnected
+listener retries in the background. The worker still needs its normal
+database connection to claim jobs. Restart workers after installing the
+trigger. To upgrade an existing local Compose database with migrations
+001 and 002 already installed, run these commands once.
+
+```sh
+docker compose exec -T db psql -U postgres -d pglater_dev -v ON_ERROR_STOP=1 -f /migrations/003_notify.sql
+docker compose exec -T db psql -U postgres -d pglater_test -v ON_ERROR_STOP=1 -f /migrations/003_notify.sql
+```
+
 ## Delivery and recovery
 
 ```text
@@ -147,7 +167,7 @@ Supervise worker processes and retain or archive finished rows according to your
 
 ## Existing PostgreSQL databases
 
-Apply [001_jobs.sql](migrations/001_jobs.sql) and [002_schedules.sql](migrations/002_schedules.sql) in order, once per database. If the jobs migration is already installed, apply only the schedules migration and restart workers. Workers without migration 002 can still process one-off jobs. Compose initialization scripts do not rerun on existing volumes.
+Apply missing migrations in order, once per database. Start with [001_jobs.sql](migrations/001_jobs.sql), then [002_schedules.sql](migrations/002_schedules.sql) and [003_notify.sql](migrations/003_notify.sql). Restart workers after upgrading. Workers without migration 002 can still process one-off jobs. Compose initialization scripts do not rerun on existing volumes.
 
 ## Verify the scheduler
 
