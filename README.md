@@ -191,3 +191,10 @@ Each run used 1,000 jobs, a five-second lease and 33 SIGKILL signals. Both runs 
 A kill between jobs has no reclaim sample. These local runs used the original jobs schema. They do not measure recurring scheduling or production throughput.
 
 For shorter demonstrations, run `docker compose run --build --rm chaos sh /app/examples/shutdown.sh` or `docker compose run --build --rm chaos python /app/examples/recovery.py`. The recovery example deliberately triggers handler errors.
+
+## Throughput benchmark
+
+On a local PostgreSQL 16 Docker setup, eight workers completed a median
+of **1,360 preloaded no-op jobs/s** across three 10,000-job trials, 4.88x
+the single-worker median. See the [benchmark report](benchmarks/README.md)
+for raw results, workload limits, hardware and reproduction commands.

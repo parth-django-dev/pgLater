@@ -1,0 +1,238 @@
+{
+  "environment": {
+    "commit": "e9171fe41456ee7d88c0e37bb270967ec5dda2e9",
+    "python": "3.12.16",
+    "psycopg": "3.3.10",
+    "postgres": {
+      "fsync": "on",
+      "full_page_writes": "on",
+      "server_version": "16.16 (Debian 16.16-1.pgdg13+1)",
+      "shared_buffers": "16384",
+      "synchronous_commit": "on"
+    },
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12450HX",
+    "logical_cpus": 12,
+    "vm_memory": "MemTotal:        5917320 kB",
+    "cgroup": {
+      "cpu.max": "max 100000",
+      "memory.max": "max"
+    }
+  },
+  "trials": [
+    {
+      "workers": 1,
+      "jobs": 10000,
+      "seconds": 36.03486152900041,
+      "worker_container_avg_cores": 0.297910871431002,
+      "worker_container_end_bytes": 61804544,
+      "jobs_per_second": 277.50904473303234,
+      "executions_by_worker": [
+        10000
+      ],
+      "done": 10000,
+      "single_attempt": 10000
+    },
+    {
+      "workers": 2,
+      "jobs": 10000,
+      "seconds": 20.39839013600067,
+      "worker_container_avg_cores": 0.5959065847332219,
+      "worker_container_end_bytes": 86597632,
+      "jobs_per_second": 490.23476525979464,
+      "executions_by_worker": [
+        5000,
+        5000
+      ],
+      "done": 10000,
+      "single_attempt": 10000
+    },
+    {
+      "workers": 4,
+      "jobs": 10000,
+      "seconds": 13.17732128300122,
+      "worker_container_avg_cores": 1.1646910377603321,
+      "worker_container_end_bytes": 136871936,
+      "jobs_per_second": 758.8795769061218,
+      "executions_by_worker": [
+        2502,
+        2496,
+        2504,
+        2498
+      ],
+      "done": 10000,
+      "single_attempt": 10000
+    },
+    {
+      "workers": 8,
+      "jobs": 10000,
+      "seconds": 7.225460579000355,
+      "worker_container_avg_cores": 2.4833580923754037,
+      "worker_container_end_bytes": 236113920,
+      "jobs_per_second": 1383.9948181384311,
+      "executions_by_worker": [
+        1254,
+        1249,
+        1247,
+        1251,
+        1248,
+        1249,
+        1254,
+        1248
+      ],
+      "done": 10000,
+      "single_attempt": 10000
+    },
+    {
+      "workers": 8,
+      "jobs": 10000,
+      "seconds": 7.366706184000577,
+      "worker_container_avg_cores": 2.4727379571025088,
+      "worker_container_end_bytes": 235753472,
+      "jobs_per_second": 1357.4587814725878,
+      "executions_by_worker": [
+        1248,
+        1248,
+        1249,
+        1255,
+        1256,
+        1245,
+        1249,
+        1250
+      ],
+      "done": 10000,
+      "single_attempt": 10000
+    },
+    {
+      "workers": 4,
+      "jobs": 10000,
+      "seconds": 13.111754151999776,
+      "worker_container_avg_cores": 1.1426814312038402,
+      "worker_container_end_bytes": 136740864,
+      "jobs_per_second": 762.6744586630937,
+      "executions_by_worker": [
+        2507,
+        2501,
+        2491,
+        2501
+      ],
+      "done": 10000,
+      "single_attempt": 10000
+    },
+    {
+      "workers": 2,
+      "jobs": 10000,
+      "seconds": 20.20219042000099,
+      "worker_container_avg_cores": 0.6058316323898604,
+      "worker_container_end_bytes": 87195648,
+      "jobs_per_second": 494.9958292690675,
+      "executions_by_worker": [
+        5000,
+        5000
+      ],
+      "done": 10000,
+      "single_attempt": 10000
+    },
+    {
+      "workers": 1,
+      "jobs": 10000,
+      "seconds": 35.55518806699911,
+      "worker_container_avg_cores": 0.31009367688406,
+      "worker_container_end_bytes": 62091264,
+      "jobs_per_second": 281.2529069219464,
+      "executions_by_worker": [
+        10000
+      ],
+      "done": 10000,
+      "single_attempt": 10000
+    },
+    {
+      "workers": 2,
+      "jobs": 10000,
+      "seconds": 19.932354050000868,
+      "worker_container_avg_cores": 0.5928564669459838,
+      "worker_container_end_bytes": 87003136,
+      "jobs_per_second": 501.6968881304597,
+      "executions_by_worker": [
+        4999,
+        5001
+      ],
+      "done": 10000,
+      "single_attempt": 10000
+    },
+    {
+      "workers": 8,
+      "jobs": 10000,
+      "seconds": 7.355264833999172,
+      "worker_container_avg_cores": 2.4824456239289874,
+      "worker_container_end_bytes": 235610112,
+      "jobs_per_second": 1359.5703520797422,
+      "executions_by_worker": [
+        1257,
+        1253,
+        1250,
+        1245,
+        1251,
+        1250,
+        1251,
+        1243
+      ],
+      "done": 10000,
+      "single_attempt": 10000
+    },
+    {
+      "workers": 1,
+      "jobs": 10000,
+      "seconds": 35.885846410999875,
+      "worker_container_avg_cores": 0.3093936498763114,
+      "worker_container_end_bytes": 62488576,
+      "jobs_per_second": 278.66139439683826,
+      "executions_by_worker": [
+        10000
+      ],
+      "done": 10000,
+      "single_attempt": 10000
+    },
+    {
+      "workers": 4,
+      "jobs": 10000,
+      "seconds": 12.743118050999328,
+      "worker_container_avg_cores": 1.1677598010506556,
+      "worker_container_end_bytes": 136679424,
+      "jobs_per_second": 784.7372958469759,
+      "executions_by_worker": [
+        2505,
+        2498,
+        2495,
+        2502
+      ],
+      "done": 10000,
+      "single_attempt": 10000
+    }
+  ],
+  "summary": [
+    {
+      "workers": 1,
+      "median_jobs_per_second": 278.66139439683826,
+      "speedup": 1.0,
+      "efficiency": 1.0
+    },
+    {
+      "workers": 2,
+      "median_jobs_per_second": 494.9958292690675,
+      "speedup": 1.7763344303235273,
+      "efficiency": 0.8881672151617637
+    },
+    {
+      "workers": 4,
+      "median_jobs_per_second": 762.6744586630937,
+      "speedup": 2.7369218485176257,
+      "efficiency": 0.6842304621294064
+    },
+    {
+      "workers": 8,
+      "median_jobs_per_second": 1359.5703520797422,
+      "speedup": 4.878933283968266,
+      "efficiency": 0.6098666604960332
+    }
+  ]
+}

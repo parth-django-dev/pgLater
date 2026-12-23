@@ -1,0 +1,104 @@
+{
+  "environment": {
+    "commit": "20588ade33b21b3a8575093d4d17bf7b75119f74",
+    "python": "3.12.16",
+    "psycopg": "3.3.10",
+    "postgres": {
+      "fsync": "on",
+      "full_page_writes": "on",
+      "server_version": "16.16 (Debian 16.16-1.pgdg13+1)",
+      "shared_buffers": "16384",
+      "synchronous_commit": "on"
+    },
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12450HX",
+    "logical_cpus": 12,
+    "vm_memory": "MemTotal:        5917320 kB",
+    "cgroup": {
+      "cpu.max": "max 100000",
+      "memory.max": "max"
+    }
+  },
+  "trials": [
+    {
+      "workers": 1,
+      "jobs": 1000,
+      "seconds": 4.3819103200003156,
+      "jobs_per_second": 228.2109689547293,
+      "executions_by_worker": [
+        1000
+      ],
+      "done": 1000,
+      "single_attempt": 1000
+    },
+    {
+      "workers": 2,
+      "jobs": 1000,
+      "seconds": 2.494097705999593,
+      "jobs_per_second": 400.9466018891255,
+      "executions_by_worker": [
+        503,
+        497
+      ],
+      "done": 1000,
+      "single_attempt": 1000
+    },
+    {
+      "workers": 4,
+      "jobs": 1000,
+      "seconds": 1.464602874000775,
+      "jobs_per_second": 682.7789414808091,
+      "executions_by_worker": [
+        251,
+        253,
+        249,
+        247
+      ],
+      "done": 1000,
+      "single_attempt": 1000
+    },
+    {
+      "workers": 8,
+      "jobs": 1000,
+      "seconds": 0.7840743849992577,
+      "jobs_per_second": 1275.3891966524918,
+      "executions_by_worker": [
+        124,
+        126,
+        124,
+        126,
+        125,
+        125,
+        123,
+        127
+      ],
+      "done": 1000,
+      "single_attempt": 1000
+    }
+  ],
+  "summary": [
+    {
+      "workers": 1,
+      "median_jobs_per_second": 228.2109689547293,
+      "speedup": 1.0,
+      "efficiency": 1.0
+    },
+    {
+      "workers": 2,
+      "median_jobs_per_second": 400.9466018891255,
+      "speedup": 1.756912052587017,
+      "efficiency": 0.8784560262935085
+    },
+    {
+      "workers": 4,
+      "median_jobs_per_second": 682.7789414808091,
+      "speedup": 2.991876089953649,
+      "efficiency": 0.7479690224884122
+    },
+    {
+      "workers": 8,
+      "median_jobs_per_second": 1275.3891966524918,
+      "speedup": 5.588641082828466,
+      "efficiency": 0.6985801353535582
+    }
+  ]
+}

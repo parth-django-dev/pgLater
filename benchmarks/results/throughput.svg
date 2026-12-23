@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 340" role="img">
+<title>Throughput by worker count</title>
+<rect width="800" height="340" rx="14" fill="#102336"/>
+<g font-family="system-ui,sans-serif" fill="#f6fafc">
+<text x="32" y="45" font-weight="700" font-size="24">Completed jobs per second</text>
+<text x="32" y="75" fill="#bed0df">Median of three runs  /  10,000 no-op jobs per run</text>
+<text x="32" y="119">1 worker</text>
+<rect x="150" y="102" width="93.62560423124445" height="24" fill="#54cebf"/>
+<path d="M243.2392213816574 114 H244.49580560553184 M243.2392213816574 108 v12 M244.49580560553184 108 v12" stroke="#fff" stroke-width="2"/>
+<text x="765" y="120" text-anchor="end" font-weight="700">278.66</text>
+<text x="32" y="168">2 workers</text>
+<rect x="150" y="151" width="166.31261786573603" height="24" fill="#54cebf"/>
+<path d="M314.7099690026662 163 H318.56371794593895 M314.7099690026662 157 v12 M318.56371794593895 157 v12" stroke="#fff" stroke-width="2"/>
+<text x="765" y="169" text-anchor="end" font-weight="700">495.00</text>
+<text x="32" y="217">4 workers</text>
+<rect x="150" y="200" width="256.24574599527455" height="24" fill="#54cebf"/>
+<path d="M404.9723625170702 212 H413.6609368564802 M404.9723625170702 206 v12 M413.6609368564802 206 v12" stroke="#fff" stroke-width="2"/>
+<text x="765" y="218" text-anchor="end" font-weight="700">762.67</text>
+<text x="32" y="266">8 workers</text>
+<rect x="150" y="249" width="456.79524418529036" height="24" fill="#54cebf"/>
+<path d="M606.0863156525697 261 H615.0 M606.0863156525697 255 v12 M615.0 255 v12" stroke="#fff" stroke-width="2"/>
+<text x="765" y="267" text-anchor="end" font-weight="700">1,359.57</text>
+<text x="32" y="312" fill="#bed0df">White lines show the observed minimum and maximum.</text></g></svg>
