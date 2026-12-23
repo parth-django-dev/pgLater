@@ -1,0 +1,53 @@
+{
+  "environment": {
+    "commit": "c288316ffd56ffc578c72a6adaa05b4be8d08157",
+    "python": "3.12.16",
+    "psycopg": "3.3.10",
+    "postgres": {
+      "fsync": "on",
+      "full_page_writes": "on",
+      "server_version": "16.16 (Debian 16.16-1.pgdg13+1)",
+      "shared_buffers": "16384",
+      "synchronous_commit": "on"
+    },
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12450HX",
+    "logical_cpus": 12,
+    "vm_memory": "MemTotal:        5917320 kB",
+    "cgroup": {
+      "cpu.max": "max 100000",
+      "memory.max": "max"
+    }
+  },
+  "pairs": 2,
+  "samples_per_pair": 8,
+  "seed": 13001,
+  "warmup_jobs": 4,
+  "measured_jobs": 32,
+  "done_in_one_attempt": 32,
+  "summary": {
+    "poll_ms": {
+      "count": 16,
+      "mean": 466.841437375,
+      "p50": 501.001712,
+      "p95": 988.974296,
+      "p99": 988.974296,
+      "max": 988.974296
+    },
+    "listen_ms": {
+      "count": 16,
+      "mean": 23.7134608125,
+      "p50": 8.623334,
+      "p95": 244.763198,
+      "p99": 244.763198,
+      "max": 244.763198
+    },
+    "commit_ms": {
+      "count": 16,
+      "mean": 16.852982750000002,
+      "p50": 3.29324,
+      "p95": 209.717293,
+      "p99": 209.717293,
+      "max": 209.717293
+    }
+  }
+}

@@ -202,3 +202,8 @@ for raw results, workload limits, hardware and reproduction commands.
 With a simulated 50 ms blocking wait per job, the median rose from 16.76
 jobs/s with one worker to 134.21 with eight. All 12,000 measured jobs
 completed in one attempt. See the [simulated I/O results](benchmarks/README.md#simulated-io-workload).
+
+In [500 paired arrivals](benchmarks/README.md#idle-dispatch-latency),
+LISTEN/NOTIFY reduced local idle dispatch p95 from 978.50 ms to 19.20 ms
+compared with one-second polling. Timing includes commit and claim work
+and ends when the handler starts.

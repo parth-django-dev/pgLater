@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 375" role="img">
+<title>Idle dispatch latency, milliseconds from commit start</title>
+<rect width="800" height="375" rx="14" fill="#102336"/>
+<g font-family="system-ui,sans-serif" fill="#f6fafc">
+<text x="32" y="45" font-size="24" font-weight="700">Idle worker dispatch latency</text>
+<text x="32" y="77" fill="#bed0df">500 paired arrivals / commit start to handler entry / lower is better</text>
+<rect x="32" y="101" width="14" height="14" fill="#efb45a"/>
+<text x="55" y="114">1-second polling</text>
+<rect x="260" y="101" width="14" height="14" fill="#54cebf"/>
+<text x="283" y="114">LISTEN/NOTIFY + polling fallback</text>
+<text x="32" y="174" font-weight="700">p50</text>
+<rect x="100" y="147" width="239.29383227924112" height="16" fill="#efb45a"/>
+<text x="351.2938322792411" y="160">472.88 ms</text>
+<rect x="100" y="171" width="4.179487566201854" height="16" fill="#54cebf"/>
+<text x="116.17948756620186" y="184">8.26 ms</text>
+<text x="32" y="250" font-weight="700">p95</text>
+<rect x="100" y="223" width="495.158546952096" height="16" fill="#efb45a"/>
+<text x="607.158546952096" y="236">978.50 ms</text>
+<rect x="100" y="247" width="9.716831993588459" height="16" fill="#54cebf"/>
+<text x="121.71683199358846" y="260">19.20 ms</text>
+<text x="32" y="326" font-weight="700">p99</text>
+<rect x="100" y="299" width="510.00000000000006" height="16" fill="#efb45a"/>
+<text x="622.0" y="312">1007.83 ms</text>
+<rect x="100" y="323" width="11.764715677982302" height="16" fill="#54cebf"/>
+<text x="123.76471567798231" y="336">23.25 ms</text>
+</g></svg>

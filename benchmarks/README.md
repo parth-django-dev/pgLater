@@ -148,3 +148,73 @@ the requested waits of its busiest worker.
   by completed jobs. The gap above 50 ms includes sleep overshoot, database
   transactions, Python work, barrier release, final polling and load imbalance.
   It is not a direct measurement of scheduler overhead or per-job latency.
+
+## Idle dispatch latency
+
+This experiment compares one-second polling with LISTEN/NOTIFY plus the
+same polling fallback. It measures the time from requesting a commit to
+entering a synchronous handler on a lightly loaded queue. It excludes the
+time to construct and insert the jobs and the time to finish the handler.
+
+![Idle dispatch latency by mode](results/latency.svg)
+
+| Interval (ms) | Mean | p50 | p95 | p99 | Max |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| One-second polling | 494.08 | 472.88 | 978.50 | 1,007.83 | 1,027.49 |
+| LISTEN/NOTIFY with polling fallback | 9.87 | 8.26 | 19.20 | 23.25 | 224.60 |
+| Shared commit acknowledgement | 5.19 | 3.12 | 15.00 | 17.85 | 209.01 |
+
+The listener reached the handler first in 499 of 500 pairs. The p95
+reduction was 98.04% (one minus the ratio of the two p95 values).
+All 1,000 measured jobs finished in a single attempt. The slowest listening
+sample coincided with the slowest commit acknowledgement (pair 1, sequence
+90). All samples are included.
+
+[Full CSV](results/latency.csv) and [environment and summary](results/latency.json)
+were recorded at commit c288316. [Pilot data](results/latency_pilot.csv)
+and [pilot summary](results/latency_pilot.json) are separate.
+
+### Design
+
+- Four independent pairs of Linux worker processes run concurrently. Each
+  pair has one polling worker, one listening worker and two private queues.
+  All eight share the same local PostgreSQL instance. The trigger is
+  installed for both queues. Only the listening worker subscribes.
+- After one warm-up job per process, each pair receives 125 arrivals. The
+  controller waits for both previous jobs to finish and sleeps for a seeded
+  uniform delay of 50 to 1,050 ms. This samples different polling phases.
+  The worker may still be finishing housekeeping on a short interval.
+- Each arrival inserts both jobs in randomized order in **one transaction**.
+  The timestamp just before exiting the transaction is shared. The handler
+  samples the Linux monotonic clock before reporting through an IPC queue.
+  Commit acknowledgement is timed separately. A worker can start before
+  the producer observes acknowledgement, so the benchmark does not subtract
+  the acknowledgement time. Network, commit, claim and worker costs remain
+  part of the measured interval.
+- The harness rejects repeated or unexpected callbacks, failed jobs,
+  multiple attempts and nonzero worker exits. It cleans up the temporary
+  schema. The analyzer checks that every pair and sequence is present once
+  and recomputes the summary from raw CSV with nearest-rank percentiles.
+- Results describe this local machine, queue pattern and PostgreSQL setup.
+  They do not measure delayed jobs, dispatch under backlog or notification
+  delivery in isolation. With 500 samples, only five values exceed the
+  p99 rank. Keep the maximum and raw observations when interpreting tails.
+
+### Reproduce
+
+Use the same Compose setup as the throughput benchmark. From the repo root
+in PowerShell:
+
+```powershell
+docker compose up -d --wait
+docker compose build chaos
+$env:BENCH_COMMIT = git rev-parse HEAD
+$mounts = @('-v', "${PWD}/benchmarks:/app/benchmarks:ro", '-v', "${PWD}/src:/app/src:ro")
+docker compose run --rm -e BENCH_COMMIT @mounts -e PYTHONPATH=/app/src chaos python /app/benchmarks/latency.py --pilot
+docker compose run --rm -e BENCH_COMMIT @mounts -e PYTHONPATH=/app/src chaos python /app/benchmarks/latency.py
+.\.venv\Scripts\python.exe benchmarks/analyze_latency.py results/latency.json
+```
+
+In Bash, use the same mounts as the throughput command and replace
+`run_benchmark.py` with `latency.py`. The optional pilot uses two pairs
+with eight measured arrivals each. It is excluded from the full run.
