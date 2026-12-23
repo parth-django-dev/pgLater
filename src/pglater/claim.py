@@ -20,7 +20,6 @@ CLAIM_SQL = """
     RETURNING *
 """
 
-
 def claim(
     conn: Connection[Any],
     worker: str,

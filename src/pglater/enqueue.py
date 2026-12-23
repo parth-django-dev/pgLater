@@ -2,7 +2,6 @@
 
 from datetime import datetime
 from typing import Any
-
 from psycopg import Connection, Transaction
 from psycopg.rows import tuple_row
 from psycopg.types.json import Jsonb
