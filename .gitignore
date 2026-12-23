@@ -12,3 +12,15 @@ dist/
 .pgcheck/
 .testpg/
 /results/
+
+# Local development and superseded drafts
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+/prototype/
+/review/
+/submit.py
+.coverage
+htmlcov/
+*.log

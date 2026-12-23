@@ -1,49 +1,52 @@
-# pglater
+# pgLater
 
-Schedule Python work in the same PostgreSQL transaction as your application
-data. Workers poll for due jobs, renew leases while handlers run, and recover
-abandoned claims after a restart. No Redis or message broker is required.
+**Schedule Python jobs in the same PostgreSQL transaction as your application data.** If the transaction rolls back, the job disappears with it. If a worker crashes, another worker can reclaim the job after its lease expires. PostgreSQL is the only service required.
 
-## Quickstart
+Use pgLater for work such as releasing expired reservations, sending reminders, or retrying webhooks. It supports delayed jobs, recurring UTC schedules, concurrent workers, and an operator CLI.
 
-Use Python 3.11+ and Docker Compose with Linux containers. From a fresh clone
-in PowerShell, run these commands. The final command takes about a minute
-after the image builds and deliberately kills its own test workers.
+## Run your first job
 
-```powershell
-if (!(Test-Path .env)) { Set-Content -Encoding ascii .env ('POSTGRES_PASSWORD='+[guid]::NewGuid().ToString('N')) }
-$env:POSTGRES_PASSWORD = (Get-Content .env -Raw).Trim().Split('=',2)[1]
-docker compose up -d --wait
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install ".[dev]"
-.\.venv\Scripts\python.exe -m pytest -q
-docker compose run --build --rm chaos
-Get-Content results/summary.json
-```
+You need Python 3.11+ and Docker Compose with Linux containers. Run the commands from the repository root. The example uses the included [report handler](examples/jobs.py) and a local PostgreSQL 16 instance.
 
-Compose initializes `pglater_dev` and `pglater_test` on first volume creation.
-Keep the generated single-line .env local. The integration tests use
-127.0.0.1:55432 and pglater_test only. PGLATER_PORT changes the published
-port for other uses. The chaos container connects to db on the Compose network.
-New runs replace results/summary.json and leave the committed records intact.
+### 1. Start PostgreSQL and install pgLater
 
-For an existing database without a jobs table, apply
-[migrations/001_jobs.sql](migrations/001_jobs.sql) once with psql.
-The archived prototype uses a different table. There is no automatic migration
-of prototype jobs.
-
-## Run a job
-
-From the same PowerShell session, set connection details for local development.
-The worker reads DATABASE_URL. Psycopg also reads PGPASSWORD.
+<details open>
+<summary>PowerShell</summary>
 
 ```powershell
+if (!(Test-Path .env)) { Set-Content -Encoding ascii .env ('POSTGRES_PASSWORD=' + [guid]::NewGuid().ToString('N')) }
+$env:POSTGRES_PASSWORD = (Get-Content .env -Raw).Trim().Split('=', 2)[1]
 $env:PGPASSWORD = $env:POSTGRES_PASSWORD
 $env:DATABASE_URL = 'host=127.0.0.1 port=55432 user=postgres dbname=pglater_dev'
+docker compose up -d --wait
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[dev]"
 ```
 
-Save as `submit.py` at the repository root and run
-`.\.venv\Scripts\python.exe submit.py`.
+</details>
+
+<details>
+<summary>Linux or macOS</summary>
+
+```bash
+test -f .env || (umask 077 && python3 -c "import secrets; print('POSTGRES_PASSWORD=' + secrets.token_hex(24))" > .env)
+export POSTGRES_PASSWORD="$(sed -n 's/^POSTGRES_PASSWORD=//p' .env | tr -d '\r')"
+export PGPASSWORD="$POSTGRES_PASSWORD"
+export DATABASE_URL='host=127.0.0.1 port=55432 user=postgres dbname=pglater_dev'
+docker compose up -d --wait
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[dev]"
+```
+
+</details>
+
+The examples assume the single-line password format in [.env.example](.env.example). Keep `.env` private. Compose initializes `pglater_dev` and `pglater_test` on first volume creation. If you open a new shell, activate the virtual environment and set the environment variables again.
+
+### 2. Schedule a report
+
+Save this as `submit.py` in the project root.
 
 ```python
 import os
@@ -53,137 +56,118 @@ import psycopg
 from pglater import enqueue
 
 with psycopg.connect(os.environ["DATABASE_URL"]) as db:
-    with db.transaction() as tx:
-        # Make related application writes on db here.
-        due = datetime.now(timezone.utc) + timedelta(seconds=10)
-        print(enqueue(tx, "report", {"number": 42}, run_at=due, key="report:42"))
+    due = datetime.now(timezone.utc) + timedelta(seconds=10)
+    job_id = enqueue(db, "report", {"number": 42}, run_at=due)
+    print(f"Queued job {job_id}")
 ```
 
-Start a worker from the repository root. It imports [examples/jobs.py](examples/jobs.py),
-prints the report when due and keeps polling until interrupted.
+### 3. Run the worker
 
-```powershell
-.\.venv\Scripts\python.exe -m pglater.worker worker --module examples.jobs
+```sh
+python submit.py
+pglater list --status queued
+python -m pglater.worker worker --module examples.jobs
 ```
 
-For an installed application, register synchronous handlers in an importable
-module and run `pglater worker --module myapp.jobs --queue default`.
-Every worker on a queue must know all its handlers. JSON payload keys become
-keyword arguments.
+When the job is due, the worker prints `Starting report 42` and `Finished report 42`. It keeps polling for work. Press Ctrl+C, then run `pglater stats` to see the completed job.
+
+## Integrate with an application
+
+Register synchronous handlers in an importable module, for example `myapp.jobs`. The worker passes the JSON payload as keyword arguments.
 
 ```python
 from pglater import scheduler
 
 @scheduler.job("report")
-def report(number):
-    print(f"Report {number}")
+def report(number: int) -> None:
+    print(f"Generating report {number}")
 ```
 
-Inspect recent jobs from another terminal.
-
-```powershell
-docker compose exec db psql -U postgres -d pglater_dev -c "SELECT id,name,status,attempts,run_at,last_error FROM jobs ORDER BY id DESC LIMIT 10"
-```
-
-## Recurring jobs
-
-Fresh Compose databases load both migrations. For an existing 0.1.0 database,
-apply `migrations/002_schedules.sql` once per database and restart workers.
-Install the updated package to include croniter. Workers on the original
-schema continue processing one-off jobs.
+Pass the same Psycopg 3 connection or active transaction used for your application write. This example assumes your application has a `report_requests` table.
 
 ```python
-import os
-import psycopg
+with db.transaction() as tx:
+    row = db.execute("INSERT INTO report_requests DEFAULT VALUES RETURNING id").fetchone()
+    number = row[0]
+    enqueue(tx, "report", {"number": number}, queue="reports", key=f"report:{number}")
+```
+
+Start one or more worker processes with `pglater worker --module myapp.jobs --queue reports`. All workers on a queue must register its handlers. An unknown handler consumes attempts like any other failure.
+
+- Omit `run_at` for immediate work. Otherwise pass a timezone-aware datetime.
+- A successful insert returns the job ID. A duplicate `key` returns `None` without changing the existing job. Keys are unique across queues while the row exists.
+- The caller controls commit and rollback. Use an explicit transaction when grouping writes on an autocommit connection.
+
+### Recurring jobs
+
+```python
 from pglater import schedule, unschedule
 
-with psycopg.connect(os.environ["DATABASE_URL"]) as db:
-    schedule(db, "hourly-report", "0 * * * *", "report", {"number": 42})
+with db.transaction():
+    schedule(db, "hourly-report", "0 * * * *", "report", {"number": 42}, queue="reports")
 ```
 
-Run a worker on the same queue. The first job is due at the next whole UTC
-hour. Use `* * * * *` for every minute. The five numeric fields are minute,
-hour, day of month, month, and day of week. Lists, ranges and steps are
-supported. Use `unschedule(db, "hourly-report")` in a transaction to stop
-future creation. Already queued jobs remain in place.
+Cron expressions use five numeric fields in UTC, from minute through day of week. The example first fires at the next full hour. Run a worker on the matching queue.
 
-Schedule keys are global. Reusing a key updates the handler, payload, queue
-and retry limit for future job creation. An unchanged cron string preserves
-the next deadline, including overdue work. Changing the expression starts
-at the next matching time after registration. Missed runs catch up one per
-schedule per worker sweep. Runs may overlap. Inspect deadlines with
-`SELECT schedule_key, queue, cron, next_fire FROM schedules;`.
+Reusing the schedule key updates the definition. Keeping the same expression preserves missed runs. Changing it starts from the next matching time. Workers catch up one occurrence per schedule per sweep. Runs can overlap. Calling `unschedule(db, "hourly-report")` stops future creation and leaves existing jobs intact.
 
-## Operator commands
+## Operator CLI
 
-Use the same DATABASE_URL and PGPASSWORD as the worker. After upgrading an
-existing checkout, reinstall with `.\.venv\Scripts\python.exe -m pip install -e ".[dev]"`
-to update the console command and install Typer.
+| Command | Behavior |
+| --- | --- |
+| `pglater worker --module myapp.jobs` | Process the default queue until interrupted |
+| `pglater list --queue reports --status dead --limit 10` | Show the newest matching jobs without payloads or raw errors |
+| `pglater stats --queue reports --json` | Count jobs by state, including due jobs and expired leases |
+| `pglater retry 42` | Requeue dead job 42 immediately and reset its attempt budget |
+| `pglater cancel 42` | Cancel job 42 only if it is still queued |
 
-```powershell
-.\.venv\Scripts\pglater.exe stats
-.\.venv\Scripts\pglater.exe stats --queue default --json
-.\.venv\Scripts\pglater.exe list --queue default --status dead --limit 10
-.\.venv\Scripts\pglater.exe list --status queued --json
+Both read commands support `--json`. Inspect `last_error` before retrying because retry clears it. Mutations exit with code 1 for a missing or ineligible job. Invalid arguments exit with code 2.
+
+## Delivery and recovery
+
+```text
+queued  ──claim──► running ──success──► done
+   │                  │
+   │                  ├──failure or expiry──► queued (attempts remain)
+   │                  └──failure or expiry──► dead   (budget exhausted)
+   └──cancel──► cancelled
 ```
 
-List returns the newest IDs first, 20 by default (1-1000). It omits payloads,
-ownership tokens and raw errors. Stats counts all matching rows, including
-history. Due is a subset of queued and expired is a subset of running.
-Both commands emit a JSON array with --json.
+**Handlers must tolerate repeated execution.** A worker can finish an external request and crash before PostgreSQL records success. Use a stable business identifier to deduplicate external effects. The enqueue key only deduplicates submissions.
 
-After checking the ID and database, use `pglater cancel JOB_ID` to cancel
-a queued job or `pglater retry JOB_ID` to requeue a dead job immediately.
-Retry resets attempts to zero and clears the previous error. Inspect last_error
-first if you need the failure details. Both operations preserve the original
-idempotency key. A concurrent claim prevents cancellation. The command exits
-with status 1 if the job is missing or ineligible. Invalid arguments exit 2.
+| Mechanism | Behavior |
+| --- | --- |
+| Claims | A short transaction uses `FOR UPDATE SKIP LOCKED`. Eligible jobs are selected by due time and ID. Ordering is best effort. |
+| Leases | The default lease lasts 30 seconds and renews every 10 seconds. Set `--lease-seconds` to adjust it. Only a live owner can record completion. |
+| Recovery | Workers check for expired claims between jobs, at most once a second. Busy queues can delay recovery. Keep a worker running for each queue. |
+| Retries | Handler failures wait 1.5–2 seconds, then 3–4 seconds, doubling with jitter up to one hour. Each claim consumes an attempt, including crashes. The default limit is five. |
+| Shutdown | SIGTERM lets the current handler finish. A stalled handler can keep renewing. Bound external calls and check `scheduler.lease_lost()` between long steps. |
 
-## Guarantees and limits
+Supervise worker processes and retain or archive finished rows according to your needs. Repeated crashes can exhaust the budget before a handler succeeds. See [design decisions](docs/design.md) for transaction boundaries and failure cases.
 
-- **Atomic enqueue.** Pass an active Psycopg 3 transaction or its connection.
-  The caller owns commit and rollback. A key is unique across queues while
-  the row exists. Repeating the example returns None and leaves the first job
-  unchanged. Omit the key for independent jobs.
-- **At-least-once delivery with bounded attempts.** A handler can repeat after
-  an external effect succeeds but before completion commits. Use a stable
-  business identifier for idempotency. Repeated crashes can exhaust all
-  attempts before the handler finishes or even starts.
-- **Scheduling.** Omit run_at for immediate work or provide an aware datetime.
-  PostgreSQL decides when a job is due. Workers poll once per second when
-  idle. Busy queues can run late and ordering is best effort.
-- **Ownership.** Each claim gets a unique token and a 30-second lease renewed
-  every 10 seconds. Set --lease-seconds to tune it. Expired workers cannot
-  complete a claim. Side effects can overlap. Long handlers can check
-  scheduler.lease_lost() between steps and return early.
-- **Recovery.** Workers sweep their queue between jobs, at most once per second.
-  Abandoned claims become eligible after expiry. Failures retry with jitter
-  after 1.5-2 seconds, then 3-4 seconds, doubling up to an hour. At the
-  attempt limit (default five), inspect dead rows and last_error. Protect
-  logs and stored errors from sensitive data. Retention is operator-managed.
-- **Operations.** Run one worker per process under a supervisor. SIGTERM
-  drains the current job. Allow sufficient shutdown time. A stalled handler
-  can keep renewing, so bound external calls. There is no dashboard,
-  workflow engine or result store in this release.
+## Existing PostgreSQL databases
 
-## Crash recovery evidence
+Apply [001_jobs.sql](migrations/001_jobs.sql) and [002_schedules.sql](migrations/002_schedules.sql) in order, once per database. If the jobs migration is already installed, apply only the schedules migration and restart workers. Workers without migration 002 can still process one-off jobs. Compose initialization scripts do not rerun on existing volumes.
 
-Both Linux Docker runs used 1,000 jobs, three workers, 33 SIGKILL signals
-and five-second leases. Both completed every job with zero lost, stuck or
-dead rows. These are observations from two runs, not a reliability guarantee.
+## Verify the scheduler
 
-| Run | Executions | Extra executions | Reclaims measured | Mean kill to reclaim |
+```sh
+python -m pytest -q
+python scripts/explain_claim.py
+docker compose run --build --rm chaos
+```
+
+The integration tests use the local `pglater_test` database on port 55432. The [claim plan script](scripts/explain_claim.py) rolls back its sample rows. The [chaos harness](chaos/run_chaos.py) uses an isolated test schema, starts three Linux workers, repeatedly kills and replaces a random worker, and writes `results/summary.json`.
+
+### Recorded crash tests
+
+Each run used 1,000 jobs, a five-second lease and 33 SIGKILL signals. Both runs completed all jobs with zero lost, stuck or dead rows. The extra executions show why idempotent handlers matter.
+
+| Recorded run | Executions | Duplicates | Measured reclaims | Mean time to reclaim |
 | --- | ---: | ---: | ---: | ---: |
-| [Day 6](chaos/results/summary.json) | 1,001 | 1 (0.1%) | 31 | 5.19 s |
-| [Day 7](docs/day7.json) | 1,003 | 3 (0.3%) | 33 | 5.28 s |
+| [Run 1](chaos/results/summary.json) | 1,001 | 1 (0.1%) | 31 | 5.19 s |
+| [Run 2](docs/day7.json) | 1,003 | 3 (0.3%) | 33 | 5.28 s |
 
-A kill between jobs has no reclaim sample. See the [measurement method](docs/design.md)
-and [chaos script](chaos/run_chaos.py). To watch individual transitions after
-building the image, run either example in the local test environment.
+A kill between jobs has no reclaim sample. These local runs used the original jobs schema. They do not measure recurring scheduling or production throughput.
 
-```powershell
-docker compose run --rm chaos sh /app/examples/shutdown.sh
-docker compose run --rm chaos python /app/examples/recovery.py
-```
-
-The recovery example intentionally logs handler errors to demonstrate retry exhaustion.
+For shorter demonstrations, run `docker compose run --build --rm chaos sh /app/examples/shutdown.sh` or `docker compose run --build --rm chaos python /app/examples/recovery.py`. The recovery example deliberately triggers handler errors.
