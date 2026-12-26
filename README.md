@@ -111,6 +111,55 @@ Cron expressions use five numeric fields in UTC, from minute through day of week
 
 Reusing the schedule key updates the definition. Keeping the same expression preserves missed runs. Changing it starts from the next matching time. Workers catch up one occurrence per schedule per sweep. Runs can overlap. Calling `unschedule(db, "hourly-report")` stops future creation and leaves existing jobs intact.
 
+## Django integration
+
+Install the optional adapter from the repository root with
+`python -m pip install ".[django]"`. Add `"pglater.django"` to
+`INSTALLED_APPS`. Apply the [PostgreSQL migrations](#existing-postgresql-databases)
+on the target database. Django's migrate command does not create pgLater tables.
+
+For example, with a Report model that has a ready flag:
+
+```python
+# reports/services.py
+from django.db import transaction
+from pglater.django import enqueue
+from .models import Report
+
+def request_report():
+    with transaction.atomic():
+        report = Report.objects.create()
+        enqueue("build_report", {"report_id": report.pk}, key=f"report:{report.pk}")
+        return report
+```
+
+```python
+# reports/jobs.py
+from pglater import scheduler
+from .models import Report
+
+@scheduler.job("build_report")
+def build_report(report_id):
+    Report.objects.filter(pk=report_id).update(ready=True)
+```
+
+Run `python manage.py runjobs` to discover installed apps' jobs.py modules.
+Use `--module reports.jobs` to import a specific module. The command accepts
+`--database`, `--queue`, `--lease-seconds` and `--no-listen`. The worker
+uses the chosen PostgreSQL alias from DATABASES. Use direct credentials,
+without Django's assume_role option.
+
+The enqueue call uses the active Django cursor immediately. It participates
+in savepoints and returns the job ID or None on duplicate keys. Outside an
+atomic block Django's normal autocommit rules apply. For multiple databases,
+use the same alias for atomic(using=...), ORM writes, enqueue(using=...)
+and runjobs --database. Handler ORM queries still follow Django routing.
+
+To try this locally after the quickstart, run
+`python examples/django_demo/demo.py`. The [demo](examples/django_demo/demo.py)
+creates a disposable schema in pglater_test, checks rollback and visibility,
+starts a worker, and reads the completed report through the ORM.
+
 ## Operator CLI
 
 | Command | Behavior |

@@ -159,3 +159,15 @@ row lock and guarded update together. PostgreSQL still executes the lock before
 evaluating expiry. The pipeline synchronizes before committing, and the caller
 checks rowcount after commit. Older clients execute the same SQL sequentially.
 See [profiling results](../benchmarks/profiling.md).
+
+## Django transaction boundaries
+
+Both adapters execute the same INSERT. The Django adapter gets a cursor
+from connections[using], preserving Django savepoints and exception mapping.
+An on_commit callback would leave a window for a crash after the business
+write commits but before enqueue. A second connection would commit independently.
+
+The management command runs the existing worker loop with its own connections
+for queue operations. It calls close_old_connections before and after each
+handler because Django request lifecycle hooks do not run in worker processes.
+Handler writes and job completion still commit separately. Make handlers idempotent.
