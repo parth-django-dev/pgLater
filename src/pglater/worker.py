@@ -2,11 +2,13 @@
 
 import logging
 import signal
+from collections.abc import Callable
 from datetime import timedelta
 from importlib import import_module
 from threading import Event, Thread
 from time import monotonic
 from types import FrameType
+from typing import Any
 from uuid import uuid4
 
 from psycopg_pool import ConnectionPool
@@ -18,10 +20,19 @@ from .notify import notifications
 from .reaper import reap
 from .recurring import materialize
 
+Dispatch = Callable[[str, dict[str, Any]], None]
+
 log = logging.getLogger(__name__)
 
 
-def run_once(pool: ConnectionPool, queue: str, stop: Event, lease_seconds: int = 30) -> bool:
+def run_once(
+    pool: ConnectionPool,
+    queue: str,
+    stop: Event,
+    lease_seconds: int = 30,
+    *,
+    dispatch: Dispatch = scheduler.dispatch,
+) -> bool:
     duration = timedelta(seconds=lease_seconds)
     owner = uuid4().hex
     with pool.connection() as db:
@@ -39,7 +50,7 @@ def run_once(pool: ConnectionPool, queue: str, stop: Event, lease_seconds: int =
     token = scheduler._lost.set(lease.lost)
     error = None
     try:
-        scheduler.dispatch(task["name"], task["payload"])
+        dispatch(task["name"], task["payload"])
     except Exception as exc:
         log.exception("Job %s failed", task["id"])
         error = f"{type(exc).__name__}: {exc}".replace("\x00", "")[:2000]
@@ -52,7 +63,15 @@ def run_once(pool: ConnectionPool, queue: str, stop: Event, lease_seconds: int =
     return True
 
 
-def serve(dsn: str, module: str, queue: str, lease_seconds: int, listen: bool = True) -> None:
+def serve(
+    dsn: str,
+    module: str | None,
+    queue: str,
+    lease_seconds: int,
+    listen: bool = True,
+    *,
+    dispatch: Dispatch = scheduler.dispatch,
+) -> None:
     logging.basicConfig(level=logging.INFO)
     stop = Event()
 
@@ -61,7 +80,8 @@ def serve(dsn: str, module: str, queue: str, lease_seconds: int, listen: bool = 
 
     signal.signal(signal.SIGTERM, shutdown)
     signal.signal(signal.SIGINT, shutdown)
-    import_module(module)
+    if module:
+        import_module(module)
     with ConnectionPool(dsn, min_size=1, max_size=1) as pool:
         with pool.connection() as db:
             recurring = db.execute("SELECT to_regclass('schedules') IS NOT NULL").fetchone() == (
@@ -86,7 +106,7 @@ def serve(dsn: str, module: str, queue: str, lease_seconds: int, listen: bool = 
                         if recurring:
                             materialize(db, queue)
                     next_sweep = monotonic() + 1
-                if not run_once(pool, queue, stop, lease_seconds):
+                if not run_once(pool, queue, stop, lease_seconds, dispatch=dispatch):
                     wake.wait(1)
 
 
