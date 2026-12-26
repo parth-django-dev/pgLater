@@ -1,11 +1,12 @@
 """Renew a running claim and guard its terminal transition."""
 
 import logging
+from contextlib import nullcontext
 from dataclasses import dataclass, field
 from datetime import timedelta
 from threading import Event
 
-from psycopg import sql
+from psycopg import Pipeline, sql
 from psycopg_pool import ConnectionPool
 
 log = logging.getLogger(__name__)
@@ -22,7 +23,12 @@ class Lease:
     def update(self, *, finish: bool = False, error: str | None = None) -> bool:
         if self.lost.is_set():
             return False
-        with self.pool.connection() as db:
+        # Submit the ordered statements together. Read rowcount only after
+        # pipeline synchronization and a successful transaction commit.
+        with (
+            self.pool.connection() as db,
+            db.pipeline() if Pipeline.is_supported() else nullcontext(),
+        ):
             # Acquire the row before checking expiry so lock waits cannot
             # make a transaction-start timestamp authorize a late update.
             db.execute("SET LOCAL lock_timeout = '1s'")
