@@ -151,3 +151,11 @@ also sets the event to close the startup and reconnect gap. Notifications can
 coalesce. Workers drain available jobs without waiting between claims.
 The one-second timeout remains necessary because the passage of time alone
 does not fire a database trigger.
+
+## Lease update pipelining
+
+When libpq supports pipeline mode, the worker sends the local timeout settings,
+row lock and guarded update together. PostgreSQL still executes the lock before
+evaluating expiry. The pipeline synchronizes before committing, and the caller
+checks rowcount after commit. Older clients execute the same SQL sequentially.
+See [profiling results](../benchmarks/profiling.md).

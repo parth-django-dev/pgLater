@@ -218,3 +218,5 @@ docker compose run --rm -e BENCH_COMMIT @mounts -e PYTHONPATH=/app/src chaos pyt
 In Bash, use the same mounts as the throughput command and replace
 `run_benchmark.py` with `latency.py`. The optional pilot uses two pairs
 with eight measured arrivals each. It is excluded from the full run.
+
+See [worker profiling and matched trials](profiling.md) for the lease pipeline comparison.

@@ -1,0 +1,30 @@
+{
+  "environment": {
+    "commit": "9b191667995758bc455e95da14b9d79175b44816",
+    "python": "3.12.16",
+    "psycopg": "3.3.10",
+    "postgres": {
+      "fsync": "on",
+      "full_page_writes": "on",
+      "server_version": "16.16 (Debian 16.16-1.pgdg13+1)",
+      "shared_buffers": "16384",
+      "synchronous_commit": "on"
+    },
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12450HX",
+    "logical_cpus": 12,
+    "vm_memory": "MemTotal:        5917328 kB",
+    "cgroup": {
+      "cpu.max": "max 100000",
+      "memory.max": "max"
+    }
+  },
+  "jobs": 500,
+  "mean_ms": {
+    "claim": 1.4723513899999998,
+    "thread_start": 0.16636479999999998,
+    "thread_join": 0.072365466,
+    "finish": 1.6180922919999998,
+    "other": 0.080230636,
+    "total": 3.409404584
+  }
+}

@@ -1,0 +1,617 @@
+{
+  "harness": "af281c3a20bf66a011a064d31c83cef225ce7d67",
+  "trials": [
+    {
+      "workers": 1,
+      "jobs": 1000,
+      "seconds": 3.871456179000006,
+      "worker_container_avg_cores": 0.31194076444691643,
+      "worker_container_end_bytes": 71307264,
+      "jobs_per_second": 258.30074105560436,
+      "executions_by_worker": [
+        1000
+      ],
+      "done": 1000,
+      "single_attempt": 1000,
+      "environment": {
+        "commit": "fb21ada20a0d7ab69b3d2829a94ca5799c018808",
+        "python": "3.12.16",
+        "psycopg": "3.3.10",
+        "postgres": {
+          "fsync": "on",
+          "full_page_writes": "on",
+          "server_version": "16.16 (Debian 16.16-1.pgdg13+1)",
+          "shared_buffers": "16384",
+          "synchronous_commit": "on"
+        },
+        "cpu": "12th Gen Intel(R) Core(TM) i5-12450HX",
+        "logical_cpus": 12,
+        "vm_memory": "MemTotal:        5917328 kB",
+        "cgroup": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        }
+      },
+      "variant": "baseline",
+      "repeat": 1
+    },
+    {
+      "workers": 1,
+      "jobs": 1000,
+      "seconds": 3.5777448700000036,
+      "worker_container_avg_cores": 0.3253485204494189,
+      "worker_container_end_bytes": 68608000,
+      "jobs_per_second": 279.505676434664,
+      "executions_by_worker": [
+        1000
+      ],
+      "done": 1000,
+      "single_attempt": 1000,
+      "environment": {
+        "commit": "9b191667995758bc455e95da14b9d79175b44816",
+        "python": "3.12.16",
+        "psycopg": "3.3.10",
+        "postgres": {
+          "fsync": "on",
+          "full_page_writes": "on",
+          "server_version": "16.16 (Debian 16.16-1.pgdg13+1)",
+          "shared_buffers": "16384",
+          "synchronous_commit": "on"
+        },
+        "cpu": "12th Gen Intel(R) Core(TM) i5-12450HX",
+        "logical_cpus": 12,
+        "vm_memory": "MemTotal:        5917328 kB",
+        "cgroup": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        }
+      },
+      "variant": "candidate",
+      "repeat": 1
+    },
+    {
+      "workers": 8,
+      "jobs": 1000,
+      "seconds": 0.8141863630000046,
+      "worker_container_avg_cores": 2.3239912702885546,
+      "worker_container_end_bytes": 243625984,
+      "jobs_per_second": 1228.2200309955258,
+      "executions_by_worker": [
+        126,
+        126,
+        124,
+        124,
+        124,
+        127,
+        125,
+        124
+      ],
+      "done": 1000,
+      "single_attempt": 1000,
+      "environment": {
+        "commit": "fb21ada20a0d7ab69b3d2829a94ca5799c018808",
+        "python": "3.12.16",
+        "psycopg": "3.3.10",
+        "postgres": {
+          "fsync": "on",
+          "full_page_writes": "on",
+          "server_version": "16.16 (Debian 16.16-1.pgdg13+1)",
+          "shared_buffers": "16384",
+          "synchronous_commit": "on"
+        },
+        "cpu": "12th Gen Intel(R) Core(TM) i5-12450HX",
+        "logical_cpus": 12,
+        "vm_memory": "MemTotal:        5917328 kB",
+        "cgroup": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        }
+      },
+      "variant": "baseline",
+      "repeat": 1
+    },
+    {
+      "workers": 8,
+      "jobs": 1000,
+      "seconds": 0.7532846740000139,
+      "worker_container_avg_cores": 2.3591545949864465,
+      "worker_container_end_bytes": 242855936,
+      "jobs_per_second": 1327.5193754970535,
+      "executions_by_worker": [
+        124,
+        125,
+        125,
+        127,
+        126,
+        125,
+        124,
+        124
+      ],
+      "done": 1000,
+      "single_attempt": 1000,
+      "environment": {
+        "commit": "9b191667995758bc455e95da14b9d79175b44816",
+        "python": "3.12.16",
+        "psycopg": "3.3.10",
+        "postgres": {
+          "fsync": "on",
+          "full_page_writes": "on",
+          "server_version": "16.16 (Debian 16.16-1.pgdg13+1)",
+          "shared_buffers": "16384",
+          "synchronous_commit": "on"
+        },
+        "cpu": "12th Gen Intel(R) Core(TM) i5-12450HX",
+        "logical_cpus": 12,
+        "vm_memory": "MemTotal:        5917328 kB",
+        "cgroup": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        }
+      },
+      "variant": "candidate",
+      "repeat": 1
+    },
+    {
+      "workers": 8,
+      "jobs": 1000,
+      "seconds": 0.7225192269999923,
+      "worker_container_avg_cores": 2.4209639475795135,
+      "worker_container_end_bytes": 243318784,
+      "jobs_per_second": 1384.0462130705494,
+      "executions_by_worker": [
+        124,
+        124,
+        125,
+        125,
+        125,
+        127,
+        126,
+        124
+      ],
+      "done": 1000,
+      "single_attempt": 1000,
+      "environment": {
+        "commit": "9b191667995758bc455e95da14b9d79175b44816",
+        "python": "3.12.16",
+        "psycopg": "3.3.10",
+        "postgres": {
+          "fsync": "on",
+          "full_page_writes": "on",
+          "server_version": "16.16 (Debian 16.16-1.pgdg13+1)",
+          "shared_buffers": "16384",
+          "synchronous_commit": "on"
+        },
+        "cpu": "12th Gen Intel(R) Core(TM) i5-12450HX",
+        "logical_cpus": 12,
+        "vm_memory": "MemTotal:        5917328 kB",
+        "cgroup": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        }
+      },
+      "variant": "candidate",
+      "repeat": 2
+    },
+    {
+      "workers": 8,
+      "jobs": 1000,
+      "seconds": 0.7320855960000188,
+      "worker_container_avg_cores": 2.396613196033915,
+      "worker_container_end_bytes": 243142656,
+      "jobs_per_second": 1365.9604907729592,
+      "executions_by_worker": [
+        125,
+        124,
+        125,
+        125,
+        126,
+        126,
+        125,
+        124
+      ],
+      "done": 1000,
+      "single_attempt": 1000,
+      "environment": {
+        "commit": "fb21ada20a0d7ab69b3d2829a94ca5799c018808",
+        "python": "3.12.16",
+        "psycopg": "3.3.10",
+        "postgres": {
+          "fsync": "on",
+          "full_page_writes": "on",
+          "server_version": "16.16 (Debian 16.16-1.pgdg13+1)",
+          "shared_buffers": "16384",
+          "synchronous_commit": "on"
+        },
+        "cpu": "12th Gen Intel(R) Core(TM) i5-12450HX",
+        "logical_cpus": 12,
+        "vm_memory": "MemTotal:        5917328 kB",
+        "cgroup": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        }
+      },
+      "variant": "baseline",
+      "repeat": 2
+    },
+    {
+      "workers": 1,
+      "jobs": 1000,
+      "seconds": 3.4308043810000015,
+      "worker_container_avg_cores": 0.3255592205098095,
+      "worker_container_end_bytes": 68882432,
+      "jobs_per_second": 291.47683427771614,
+      "executions_by_worker": [
+        1000
+      ],
+      "done": 1000,
+      "single_attempt": 1000,
+      "environment": {
+        "commit": "9b191667995758bc455e95da14b9d79175b44816",
+        "python": "3.12.16",
+        "psycopg": "3.3.10",
+        "postgres": {
+          "fsync": "on",
+          "full_page_writes": "on",
+          "server_version": "16.16 (Debian 16.16-1.pgdg13+1)",
+          "shared_buffers": "16384",
+          "synchronous_commit": "on"
+        },
+        "cpu": "12th Gen Intel(R) Core(TM) i5-12450HX",
+        "logical_cpus": 12,
+        "vm_memory": "MemTotal:        5917328 kB",
+        "cgroup": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        }
+      },
+      "variant": "candidate",
+      "repeat": 2
+    },
+    {
+      "workers": 1,
+      "jobs": 1000,
+      "seconds": 4.13310199,
+      "worker_container_avg_cores": 0.3065789334659028,
+      "worker_container_end_bytes": 68972544,
+      "jobs_per_second": 241.94902579696563,
+      "executions_by_worker": [
+        1000
+      ],
+      "done": 1000,
+      "single_attempt": 1000,
+      "environment": {
+        "commit": "fb21ada20a0d7ab69b3d2829a94ca5799c018808",
+        "python": "3.12.16",
+        "psycopg": "3.3.10",
+        "postgres": {
+          "fsync": "on",
+          "full_page_writes": "on",
+          "server_version": "16.16 (Debian 16.16-1.pgdg13+1)",
+          "shared_buffers": "16384",
+          "synchronous_commit": "on"
+        },
+        "cpu": "12th Gen Intel(R) Core(TM) i5-12450HX",
+        "logical_cpus": 12,
+        "vm_memory": "MemTotal:        5917328 kB",
+        "cgroup": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        }
+      },
+      "variant": "baseline",
+      "repeat": 2
+    },
+    {
+      "workers": 1,
+      "jobs": 1000,
+      "seconds": 4.300092960000001,
+      "worker_container_avg_cores": 0.3142543690497326,
+      "worker_container_end_bytes": 69005312,
+      "jobs_per_second": 232.55311206109363,
+      "executions_by_worker": [
+        1000
+      ],
+      "done": 1000,
+      "single_attempt": 1000,
+      "environment": {
+        "commit": "fb21ada20a0d7ab69b3d2829a94ca5799c018808",
+        "python": "3.12.16",
+        "psycopg": "3.3.10",
+        "postgres": {
+          "fsync": "on",
+          "full_page_writes": "on",
+          "server_version": "16.16 (Debian 16.16-1.pgdg13+1)",
+          "shared_buffers": "16384",
+          "synchronous_commit": "on"
+        },
+        "cpu": "12th Gen Intel(R) Core(TM) i5-12450HX",
+        "logical_cpus": 12,
+        "vm_memory": "MemTotal:        5917328 kB",
+        "cgroup": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        }
+      },
+      "variant": "baseline",
+      "repeat": 3
+    },
+    {
+      "workers": 1,
+      "jobs": 1000,
+      "seconds": 4.121456409999979,
+      "worker_container_avg_cores": 0.3205587706312789,
+      "worker_container_end_bytes": 69033984,
+      "jobs_per_second": 242.63267653970047,
+      "executions_by_worker": [
+        1000
+      ],
+      "done": 1000,
+      "single_attempt": 1000,
+      "environment": {
+        "commit": "9b191667995758bc455e95da14b9d79175b44816",
+        "python": "3.12.16",
+        "psycopg": "3.3.10",
+        "postgres": {
+          "fsync": "on",
+          "full_page_writes": "on",
+          "server_version": "16.16 (Debian 16.16-1.pgdg13+1)",
+          "shared_buffers": "16384",
+          "synchronous_commit": "on"
+        },
+        "cpu": "12th Gen Intel(R) Core(TM) i5-12450HX",
+        "logical_cpus": 12,
+        "vm_memory": "MemTotal:        5917328 kB",
+        "cgroup": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        }
+      },
+      "variant": "candidate",
+      "repeat": 3
+    },
+    {
+      "workers": 8,
+      "jobs": 1000,
+      "seconds": 0.8756087840000077,
+      "worker_container_avg_cores": 2.2271167622274355,
+      "worker_container_end_bytes": 242737152,
+      "jobs_per_second": 1142.062549249153,
+      "executions_by_worker": [
+        125,
+        125,
+        125,
+        125,
+        123,
+        124,
+        127,
+        126
+      ],
+      "done": 1000,
+      "single_attempt": 1000,
+      "environment": {
+        "commit": "fb21ada20a0d7ab69b3d2829a94ca5799c018808",
+        "python": "3.12.16",
+        "psycopg": "3.3.10",
+        "postgres": {
+          "fsync": "on",
+          "full_page_writes": "on",
+          "server_version": "16.16 (Debian 16.16-1.pgdg13+1)",
+          "shared_buffers": "16384",
+          "synchronous_commit": "on"
+        },
+        "cpu": "12th Gen Intel(R) Core(TM) i5-12450HX",
+        "logical_cpus": 12,
+        "vm_memory": "MemTotal:        5917328 kB",
+        "cgroup": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        }
+      },
+      "variant": "baseline",
+      "repeat": 3
+    },
+    {
+      "workers": 8,
+      "jobs": 1000,
+      "seconds": 0.7745825849999903,
+      "worker_container_avg_cores": 2.4195844785227396,
+      "worker_container_end_bytes": 243060736,
+      "jobs_per_second": 1291.0179228984505,
+      "executions_by_worker": [
+        124,
+        126,
+        125,
+        123,
+        126,
+        123,
+        128,
+        125
+      ],
+      "done": 1000,
+      "single_attempt": 1000,
+      "environment": {
+        "commit": "9b191667995758bc455e95da14b9d79175b44816",
+        "python": "3.12.16",
+        "psycopg": "3.3.10",
+        "postgres": {
+          "fsync": "on",
+          "full_page_writes": "on",
+          "server_version": "16.16 (Debian 16.16-1.pgdg13+1)",
+          "shared_buffers": "16384",
+          "synchronous_commit": "on"
+        },
+        "cpu": "12th Gen Intel(R) Core(TM) i5-12450HX",
+        "logical_cpus": 12,
+        "vm_memory": "MemTotal:        5917328 kB",
+        "cgroup": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        }
+      },
+      "variant": "candidate",
+      "repeat": 3
+    },
+    {
+      "workers": 8,
+      "jobs": 1000,
+      "seconds": 0.7530938710000044,
+      "worker_container_avg_cores": 2.3109642330364792,
+      "worker_container_end_bytes": 243249152,
+      "jobs_per_second": 1327.8557142845134,
+      "executions_by_worker": [
+        125,
+        126,
+        125,
+        123,
+        125,
+        121,
+        129,
+        126
+      ],
+      "done": 1000,
+      "single_attempt": 1000,
+      "environment": {
+        "commit": "9b191667995758bc455e95da14b9d79175b44816",
+        "python": "3.12.16",
+        "psycopg": "3.3.10",
+        "postgres": {
+          "fsync": "on",
+          "full_page_writes": "on",
+          "server_version": "16.16 (Debian 16.16-1.pgdg13+1)",
+          "shared_buffers": "16384",
+          "synchronous_commit": "on"
+        },
+        "cpu": "12th Gen Intel(R) Core(TM) i5-12450HX",
+        "logical_cpus": 12,
+        "vm_memory": "MemTotal:        5917328 kB",
+        "cgroup": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        }
+      },
+      "variant": "candidate",
+      "repeat": 4
+    },
+    {
+      "workers": 8,
+      "jobs": 1000,
+      "seconds": 0.762594847999992,
+      "worker_container_avg_cores": 2.4528345620294845,
+      "worker_container_end_bytes": 243077120,
+      "jobs_per_second": 1311.3122946249048,
+      "executions_by_worker": [
+        126,
+        124,
+        124,
+        127,
+        125,
+        124,
+        124,
+        126
+      ],
+      "done": 1000,
+      "single_attempt": 1000,
+      "environment": {
+        "commit": "fb21ada20a0d7ab69b3d2829a94ca5799c018808",
+        "python": "3.12.16",
+        "psycopg": "3.3.10",
+        "postgres": {
+          "fsync": "on",
+          "full_page_writes": "on",
+          "server_version": "16.16 (Debian 16.16-1.pgdg13+1)",
+          "shared_buffers": "16384",
+          "synchronous_commit": "on"
+        },
+        "cpu": "12th Gen Intel(R) Core(TM) i5-12450HX",
+        "logical_cpus": 12,
+        "vm_memory": "MemTotal:        5917328 kB",
+        "cgroup": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        }
+      },
+      "variant": "baseline",
+      "repeat": 4
+    },
+    {
+      "workers": 1,
+      "jobs": 1000,
+      "seconds": 3.9727445469999907,
+      "worker_container_avg_cores": 0.32675622221425527,
+      "worker_container_end_bytes": 69935104,
+      "jobs_per_second": 251.71515262796038,
+      "executions_by_worker": [
+        1000
+      ],
+      "done": 1000,
+      "single_attempt": 1000,
+      "environment": {
+        "commit": "9b191667995758bc455e95da14b9d79175b44816",
+        "python": "3.12.16",
+        "psycopg": "3.3.10",
+        "postgres": {
+          "fsync": "on",
+          "full_page_writes": "on",
+          "server_version": "16.16 (Debian 16.16-1.pgdg13+1)",
+          "shared_buffers": "16384",
+          "synchronous_commit": "on"
+        },
+        "cpu": "12th Gen Intel(R) Core(TM) i5-12450HX",
+        "logical_cpus": 12,
+        "vm_memory": "MemTotal:        5917328 kB",
+        "cgroup": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        }
+      },
+      "variant": "candidate",
+      "repeat": 4
+    },
+    {
+      "workers": 1,
+      "jobs": 1000,
+      "seconds": 3.4944419919999916,
+      "worker_container_avg_cores": 0.30702584345546763,
+      "worker_container_end_bytes": 68845568,
+      "jobs_per_second": 286.16872229939776,
+      "executions_by_worker": [
+        1000
+      ],
+      "done": 1000,
+      "single_attempt": 1000,
+      "environment": {
+        "commit": "fb21ada20a0d7ab69b3d2829a94ca5799c018808",
+        "python": "3.12.16",
+        "psycopg": "3.3.10",
+        "postgres": {
+          "fsync": "on",
+          "full_page_writes": "on",
+          "server_version": "16.16 (Debian 16.16-1.pgdg13+1)",
+          "shared_buffers": "16384",
+          "synchronous_commit": "on"
+        },
+        "cpu": "12th Gen Intel(R) Core(TM) i5-12450HX",
+        "logical_cpus": 12,
+        "vm_memory": "MemTotal:        5917328 kB",
+        "cgroup": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        }
+      },
+      "variant": "baseline",
+      "repeat": 4
+    }
+  ],
+  "summary": {
+    "1": {
+      "baseline": 250.124883426285,
+      "candidate": 265.6104145313122,
+      "change_percent": 6.191119769013698
+    },
+    "8": {
+      "baseline": 1269.7661628102153,
+      "candidate": 1327.6875448907836,
+      "change_percent": 4.561578641564834
+    }
+  }
+}
