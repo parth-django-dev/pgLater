@@ -4,6 +4,8 @@
 !src/
 !src/pglater/
 !src/pglater/*.py
+!src/pglater/django/
+!src/pglater/django/**
 !examples/
 !examples/*.py
 !examples/*.sh
