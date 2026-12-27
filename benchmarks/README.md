@@ -220,3 +220,34 @@ In Bash, use the same mounts as the throughput command and replace
 with eight measured arrivals each. It is excluded from the full run.
 
 See [worker profiling and matched trials](profiling.md) for the lease pipeline comparison.
+
+## LiveBid deadline bursts
+
+Run from pgLater with the LiveBid Python environment active and the sibling
+AuctionPlatform checkout containing its optional pgLater integration. Start
+the local Docker test database (postgres on 127.0.0.1 port 55432, database
+pglater_test). The runner uses a fresh schema and removes it after the run.
+
+```powershell
+$env:POSTGRES_PASSWORD = (Get-Content .env -Raw).Trim().Split('=', 2)[1]
+python benchmarks/livebid.py
+```
+
+Each burst schedules 100 auctions for one database timestamp with two seeded
+bids apiece. Fresh Django runjobs processes poll without LISTEN. The runner
+checks every winning user, amount, inactive state and single-attempt job
+completion. Raw milliseconds are saved under results/bench_*.json locally.
+
+Local Windows run of d3ffe2e with the working LiveBid checkout, 2026-12-27.
+Each column is the median of three batch measurements per configuration.
+Times run from the shared deadline to pgLater recording completion.
+
+| Workers | p50 | p95 | Last completion | Auctions/s |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 2.566 s | 4.527 s | 4.669 s | 21.42 |
+| 4 | 1.223 s | 1.680 s | 1.718 s | 58.21 |
+
+All 600 passed. Burst rate is 100 divided by seconds to last completion.
+Polling and backlog contribute to the delay. Cache and Channels use memory.
+This measures local finalization only and excludes WebSocket bid submission,
+external Redis, notification delivery to clients and production traffic.
