@@ -194,6 +194,19 @@ docker compose exec -T db psql -U postgres -d pglater_test -v ON_ERROR_STOP=1 -f
 
 ## Delivery and recovery
 
+If the main PostgreSQL session drops, the worker rebuilds its pool and
+resubscribes when notifications are enabled. Consecutive connection failures
+add waits of 1, 2, 4, 8, 16 and then 30 seconds between attempts. A successful
+queue loop resets this delay. Connection setup takes additional time. Monitor
+repeated database warnings because a bad connection setting can also cause
+persistent retries. Keep a supervisor for process crashes.
+
+A handler can commit its work and then lose the connection before pgLater
+records success. After lease expiry the job can run again if attempts remain.
+Use a stable business key or a conditional update to make repeats safe.
+Run `python scripts/check_reconnect.py` with the local test environment below
+to reproduce this case. It disconnects only its own Docker test worker session.
+
 ```text
 queued  ──claim──► running ──success──► done
    │                  │

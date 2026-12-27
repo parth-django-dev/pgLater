@@ -2,7 +2,7 @@
 
 import logging
 import signal
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from datetime import timedelta
 from importlib import import_module
 from threading import Event, Thread
@@ -11,6 +11,7 @@ from types import FrameType
 from typing import Any
 from uuid import uuid4
 
+from psycopg import OperationalError
 from psycopg_pool import ConnectionPool
 
 from . import scheduler
@@ -23,6 +24,8 @@ from .recurring import materialize
 Dispatch = Callable[[str, dict[str, Any]], None]
 
 log = logging.getLogger(__name__)
+# Administrative shutdown, crash shutdown, startup and connection saturation.
+_RECONNECT_STATES = {"57P01", "57P02", "57P03", "53300"}
 
 
 def run_once(
@@ -82,7 +85,30 @@ def serve(
     signal.signal(signal.SIGINT, shutdown)
     if module:
         import_module(module)
-    with ConnectionPool(dsn, min_size=1, max_size=1) as pool:
+    delay = 1
+    while not stop.is_set():
+        try:
+            for _ in _consume(dsn, queue, lease_seconds, listen, dispatch, stop):
+                delay = 1
+        except OperationalError as exc:
+            # Retry connection failures, not errors like a cancelled statement.
+            state = exc.sqlstate
+            if state and not state.startswith("08") and state not in _RECONNECT_STATES:
+                raise
+            log.warning("Database unavailable (%s), reconnecting in %ss", type(exc).__name__, delay)
+            stop.wait(delay)
+            delay = min(delay * 2, 30)
+
+
+def _consume(
+    dsn: str,
+    queue: str,
+    lease_seconds: int,
+    listen: bool,
+    dispatch: Dispatch,
+    stop: Event,
+) -> Iterator[None]:
+    with ConnectionPool(dsn, min_size=1, max_size=1, timeout=5) as pool:
         with pool.connection() as db:
             recurring = db.execute("SELECT to_regclass('schedules') IS NOT NULL").fetchone() == (
                 True,
@@ -108,6 +134,7 @@ def serve(
                     next_sweep = monotonic() + 1
                 if not run_once(pool, queue, stop, lease_seconds, dispatch=dispatch):
                     wake.wait(1)
+                yield
 
 
 if __name__ == "__main__":
