@@ -5,6 +5,17 @@ handler. It includes PostgreSQL, worker scheduling, per-claim heartbeats and
 completion updates. It excludes submission time, container startup, and real
 application work. It does not measure idle dispatch latency.
 
+## Choose a workload
+
+| Question | Run | Measurement |
+| --- | --- | --- |
+| How fast can workers drain a backlog? | [Preloaded jobs](#reproduce) | Completed empty handlers per second |
+| What if a handler blocks? | [Simulated I/O](#simulated-io-workload) | Jobs per second including a 50 ms wait |
+| How long until a newly queued handler starts? | [Idle dispatch](#idle-dispatch-latency) | Time from submission to handler start |
+| How late do auctions finish in a burst? | [LiveBid](#livebid-deadline-bursts) | Time from shared deadline to recorded completion |
+
+The first three workloads run from this repository. LiveBid also needs the sibling Django application with its pgLater integration. For a standalone demonstration, use the preloaded pilot below. The full run supplies the analyzer input.
+
 ## Recorded run
 
 ![Median jobs per second and trial range](results/throughput.svg)
@@ -237,6 +248,12 @@ Each burst schedules 100 auctions for one database timestamp with two seeded
 bids apiece. Fresh Django runjobs processes poll without LISTEN. The runner
 checks every winning user, amount, inactive state and single-attempt job
 completion. Raw milliseconds are saved under results/bench_*.json locally.
+
+[Inspect all six batches and 600 completion times](results/livebid.json).
+For each batch, sort the 100 delays and take entries 50, 95 and 100
+using one-based indexing. Compute each column's median across three batches.
+The external application checkout was uncommitted during measurement, so
+exact reproduction requires that local version.
 
 Local Windows run of d3ffe2e with the working LiveBid checkout, 2026-12-27.
 Each column is the median of three batch measurements per configuration.

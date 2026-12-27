@@ -4,6 +4,16 @@
 
 Use pgLater for work such as releasing expired reservations, sending reminders, or retrying webhooks. It supports delayed jobs, recurring UTC schedules, concurrent workers, and an operator CLI.
 
+[Quickstart](#run-your-first-job) | [Architecture](docs/design.md) | [Crash tests](#recorded-crash-tests) | [Benchmark guide](benchmarks/README.md#choose-a-workload)
+
+**Delivery guarantee.** A job can run more than once. Use a stable business key for external effects and monitor jobs that exhaust their attempt budget.
+
+| Question | Local result |
+| --- | --- |
+| What happens when workers die? | [Two 1,000-job runs](#recorded-crash-tests) each survived 33 forced kills. All jobs completed, with one and three duplicate executions respectively. |
+| How quickly does an idle worker start a job? | [500 paired arrivals](benchmarks/README.md#idle-dispatch-latency) measured p95 of 19.20 ms with notifications and 978.50 ms with polling. |
+| How does it handle simultaneous deadlines? | In [LiveBid](benchmarks/README.md#livebid-deadline-bursts), four workers closed 100 auctions in 1.72 s versus 4.67 s with one worker, using median batch times. |
+
 ## Run your first job
 
 You need Python 3.11+ and Docker Compose with Linux containers. Run the commands from the repository root. The example uses the included [report handler](examples/jobs.py) and a local PostgreSQL 16 instance.

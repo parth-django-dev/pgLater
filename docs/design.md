@@ -1,5 +1,53 @@
 # How pglater schedules and recovers jobs
 
+## Follow a job through the system
+
+```mermaid
+sequenceDiagram
+    participant A as Application
+    participant P as PostgreSQL
+    participant W as Worker
+    participant H as Handler
+    A->>P: BEGIN, write business row, insert job
+    alt Application rolls back
+        A->>P: ROLLBACK both writes
+    else Application commits
+        A->>P: COMMIT both writes
+        W->>P: Claim due row with SKIP LOCKED
+        P-->>W: Commit owner token and lease
+        W->>H: Run outside claim transaction
+        opt Long-running handler
+            W->>P: Renew while owner and lease are valid
+        end
+        alt Completion recorded
+            W->>P: Mark done with current owner token
+        else Worker dies before acknowledgement
+            W->>P: Another worker sweeps expired lease
+            Note over P,W: Requeue if attempts remain, otherwise mark dead
+        end
+    end
+```
+
+### Read the implementation in execution order
+
+1. [Enqueue](../src/pglater/enqueue.py) uses the caller's transaction. A separate connection would allow the job to survive an application rollback.
+2. [Claim](../src/pglater/claim.py) locks one due row. Other workers can skip it, so a slow worker cannot guarantee strict completion order.
+3. [Worker](../src/pglater/worker.py) commits the claim before calling the handler. [Lease](../src/pglater/lease.py) checks the owner and expiry again when recording the result.
+4. [Reaper](../src/pglater/reaper.py) handles expired claims. [Reconnect check](../scripts/check_reconnect.py) demonstrates why a handler may run twice even when the process survives.
+
+### Example of safe redelivery
+
+Suppose a reservation expires at noon. Before closing it, the handler runs a conditional update in its own transaction.
+
+```sql
+UPDATE reservations
+SET state = 'released'
+WHERE id = $1 AND state = 'held' AND expires_at <= now()
+RETURNING id;
+```
+
+Only restore stock when a row is returned, in that same transaction. If the reservation was extended or already released, the update affects zero rows. A crash after commit and before job acknowledgement is then safe for inventory. An external email or payment needs its own deduplication strategy.
+
 ## Transaction ownership
 
 The application passes its connection or active transaction. Enqueue runs a
