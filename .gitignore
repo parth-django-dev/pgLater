@@ -24,3 +24,14 @@ Thumbs.db
 .coverage
 htmlcov/
 *.log
+
+# Local credentials, database dumps and editor backups
+*.pem
+*.key
+*.p12
+*.pfx
+*.dump
+*.sql.gz
+*.swp
+*.bak
+Thumbs.db
